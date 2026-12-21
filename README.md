@@ -2,7 +2,7 @@
 
 <img src="icons/icon.svg" width="96" alt="Musical Learner icon: the twelve Neuro-Chroma colours around a note">
 
-**Version 1.1.0**
+**Version 1.2.0**
 
 Learn the **Neuro-Chroma** colour of every note — the pitch-class colours used by the Neuro-Chroma Light and Dark themes in [codeABC](https://github.com/cemaccarthy/codeABC) — and watch your progress grow.
 
@@ -31,6 +31,10 @@ Light uses the slightly deeper colours, Dark the slightly brighter ones, exactly
 
 - **Build up** (the default) — start with just two notes, C (red) and G (cyan-blue). Each time you get 9 of your last 10 right (and have answered every note twice), a new note is introduced with its own card, in this order: C, G, E, A, D, F, B, F♯, A♯, C♯, G♯, D♯. Works with every kind of round, and each kind keeps its own level.
 - **Practise** — four kinds of round: *Colour → note*, *Note → colour*, *Staff → colour* (read a note on a treble staff) and *Sound → colour* (with a reference C). Build up, all 12 notes or naturals only; 10, 20, 40 or endless questions; answers shuffled or in pitch order. Notes you miss or answer slowly come up more often. Keys `1`–`9`, `0`, `-`, `=` pick an answer; `Enter` moves on.
+- **Absolute pitch** (the *Pitch* tab) — hear a note with no reference and name it. Two ways to practise:
+  - *Build up*: start with C and G and add one note each time you get 9 of your last 10 right, with its own level, separate from the colour modes.
+  - *Free practice*: all 12 notes, naturals only, or any notes you choose.
+  - Options for both: octave range (around middle C, two octaves or four), sound (piano, pure tone, organ or a mix), a burst of noise before each note to clear the ear, answer buttons with names and colours or names only, and an optional C at the start of a round. After a wrong answer, *Compare the two* plays your choice and the right note one after the other. Press `R` to hear the note again.
 - **Learn** — a colour wheel, keyboard and staff with every note coloured; tap one to hear it.
 - **Statistics** — accuracy, answer count, median speed, notes mastered and day streak, each compared with the period before; accuracy and speed by day; every note's first-20 vs last-20 accuracy; a practice calendar; the colours you mix up most; results by mode and recent rounds. Filter by 7 / 30 / 90 days or all time, and by mode.
 - **Neuro-Chroma Light and Dark themes**, following your device until you choose one.
@@ -38,6 +42,10 @@ Light uses the slightly deeper colours, Dark the slightly brighter ones, exactly
 Progress is stored in your browser. *Statistics → Move or reset your progress* copies it to another device or deletes it.
 
 ## Changelog
+
+### 1.2.0
+- **Absolute pitch** tab: name notes by ear, in *Build up* or *Free practice*, with choices of notes, octave range, sound, ear-clearing noise, colour hints and a reference C. It has its own statistics, and its own column in *By mode*.
+- Build up now counts only answers given after you first start it.
 
 ### 1.1.0
 - **Build up**: learn two notes at a time and add one more each time you know them, with an introduction card for every new note, a level bar during rounds, unlocked notes in the round summary, and each mode's level on the Statistics page. It is now the default note setting.

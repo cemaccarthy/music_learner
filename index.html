@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Musical Learner</title>
-<meta name="claude:search" content="Musical Learner is a practice app for learning the Neuro-Chroma colour for each of the twelve pitch classes, from C red through to B magenta-violet. You answer quick rounds (colour to note, note to colour, staff to colour, or sound to colour), and a statistics page charts your accuracy, speed and per-note growth over time. It has Neuro-Chroma Light and Dark themes in flat primary red, yellow and blue, like a flashcard or ear-training app.">
+<meta name="claude:search" content="Musical Learner is a practice app for learning the Neuro-Chroma colour for each of the twelve pitch classes, from C red through to B magenta-violet. You answer quick rounds (colour to note, note to colour, staff to colour, or sound to colour), train absolute pitch by naming notes you hear, and a statistics page charts your accuracy, speed and per-note growth over time. It has Neuro-Chroma Light and Dark themes in flat primary red, yellow and blue, like a flashcard or ear-training app.">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -73,8 +73,8 @@ main.wrap{padding-top:26px;padding-bottom:60px}
 .preview h2{font-size:20px;margin-bottom:4px}
 
 .quiz{display:none}
-#practise.playing .setup{display:none}#practise.playing .quiz{display:block}
-#practise.done .setup{display:none}#practise.done .summary{display:block}
+.view.playing .setup{display:none}.view.playing .quiz{display:block}
+.view.done .setup{display:none}.view.done .summary{display:block}
 .summary{display:none}
 .qtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .prog{flex:1 1 200px;height:8px;background:var(--panel);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
@@ -103,14 +103,14 @@ main.wrap{padding-top:26px;padding-bottom:60px}
 .ans.sw kbd{color:#fff;mix-blend-mode:difference}
 .qfoot{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
 .lvl{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:-4px 0 14px;font-size:14px;color:var(--muted)}
-#practise.build .lvl{display:flex}
+.view.build .lvl{display:flex}
 .dots{display:inline-flex;gap:5px;flex-wrap:wrap;vertical-align:middle}.dots i{width:16px;height:16px;border-radius:50%;display:inline-block}
 .dots i.off{background:none!important;border:2px dashed var(--line)}
 .lbar{flex:1 1 140px;max-width:240px;height:6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
 .lbar i{display:block;height:100%;background:var(--yellow);transition:width .25s}
 .intro{text-align:center;display:grid;gap:14px;justify-items:center}
 .intro .pair{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
-.intro .pair div{display:grid;gap:8px;justify-items:center}
+.intro .pair .ipl{display:grid;gap:8px;justify-items:center}
 .intro .pair i{width:min(30vw,150px);aspect-ratio:1;border-radius:50%;display:block}
 .intro b{font:700 34px/1 Outfit,sans-serif}
 .intro h2{font-size:24px}
@@ -118,6 +118,15 @@ main.wrap{padding-top:26px;padding-bottom:60px}
 .bbox.on{display:block}
 .bbox h3{font-size:17px;margin-bottom:8px}
 .bbox p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.ans.sw.lab span{display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--raised);border-radius:30px;padding:6px 12px 6px 7px;min-height:40px;font-weight:600}
+.chips button i{width:18px;height:18px;border-radius:50%}
+.chips button[aria-pressed=false]{opacity:.45}
+.chips button[aria-pressed=false] i{background:none!important;border:2px dashed var(--line)}
+.ipl{border:0;background:none;padding:0;display:grid;gap:8px;justify-items:center}
+.ipl:hover i{transform:scale(1.04)}
+.cmp{margin-left:8px;border:1px solid var(--line);background:var(--raised);border-radius:8px;padding:4px 10px;font-weight:600;font-size:14px}
 .linkbtn{background:none;border:0;padding:8px 0;color:var(--blue);font-weight:600;font-size:14px;min-height:44px}
 .sumhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:22px}
 .sumhead h1{font-size:clamp(32px,5vw,48px)}
@@ -210,6 +219,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;background:
     <div class="brand"><img src="icons/icon.svg" alt="" width="32" height="32"><span>Musical Learner <small class="ver" id="ver"></small></span></div>
     <nav>
       <a href="#practise" data-v="practise">Practise</a>
+      <a href="#pitch" data-v="pitch">Pitch</a>
       <a href="#learn" data-v="learn">Learn</a>
       <a href="#stats" data-v="stats">Statistics</a>
     </nav>
@@ -254,6 +264,35 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;background:
     </div>
 
     <div class="summary" id="summary"></div>
+  </section>
+
+  <!-- ABSOLUTE PITCH -->
+  <section class="view" id="pitch">
+    <div class="setup">
+      <div>
+        <h1>Absolute pitch</h1>
+        <p class="lede">Hear a note with nothing to compare it to, and name it. Each note's Neuro-Chroma colour gives you something to hang the sound on.</p>
+        <div class="field"><span>How to practise</span><div class="modes" id="apWay">
+          <button class="mode" data-w="b"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><circle cx="9" cy="28" r="6" fill="#d0021b"/><circle cx="20" cy="20" r="6" fill="#0a93c4"/><circle cx="31" cy="12" r="6" fill="#e0b800"/></svg><span><b>Build up</b><small>Start with two notes and add one each time you know them</small></span></button>
+          <button class="mode" data-w="f"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 10h24M8 20h24M8 30h24" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round"/><circle cx="15" cy="10" r="4.5" fill="var(--blue)"/><circle cx="27" cy="20" r="4.5" fill="var(--red)"/><circle cx="12" cy="30" r="4.5" fill="var(--yellow)"/></svg><span><b>Free practice</b><small>Choose the notes and settings yourself</small></span></button>
+        </div></div>
+        <div class="field" id="apNotesF"><span>Notes</span><div class="seg" id="apNotes"><button data-n="12">All 12</button><button data-n="7">Naturals only</button><button data-n="c">Choose notes</button></div><div class="chips" id="apCustom"></div></div>
+        <div class="field"><span>Octaves</span><div class="seg" id="apRange"><button data-r="mid">Around middle C</button><button data-r="two">Two octaves</button><button data-r="wide">Four octaves</button></div></div>
+        <div class="field"><span>Sound</span><div class="seg" id="apSound"><button data-s="piano">Piano</button><button data-s="sine">Pure tone</button><button data-s="organ">Organ</button><button data-s="mix">Mixed</button></div></div>
+        <div class="field"><span>Before each note</span><div class="seg" id="apClear"><button data-c="1">Clear the ear with noise</button><button data-c="0">Nothing</button></div></div>
+        <div class="field"><span>Answer buttons</span><div class="seg" id="apShow"><button data-v="both">Names and colours</button><button data-v="name">Names only</button></div></div>
+        <div class="field"><span>Reference note</span><div class="seg" id="apRef"><button data-f="0">None</button><button data-f="1">Play C when a round starts</button></div></div>
+        <div class="field"><span>Questions per round</span><div class="seg" id="apLen"><button data-l="10">10</button><button data-l="20">20</button><button data-l="40">40</button><button data-l="0">Endless</button></div></div>
+        <button class="btn" id="apStart">Start</button>
+        <p class="muted" style="font-size:13px;margin-top:10px">Headphones help. The noise before each note stops you working it out from the one before. Press R to hear the note again.</p>
+      </div>
+      <div class="preview">
+        <div class="bbox" id="apBox"></div>
+        <h2>Your pitches</h2>
+        <p class="muted" style="font-size:14px;margin:0 0 14px" id="apSub"></p>
+        <div class="nrows" id="apRows"></div>
+      </div>
+    </div>
   </section>
 
   <!-- LEARN -->
@@ -331,11 +370,12 @@ const MODES=[
   {id:'c2n',name:'Colour → note',d:'See a colour, name its note'},
   {id:'n2c',name:'Note → colour',d:'See a note name, pick its colour'},
   {id:'s2c',name:'Staff → colour',d:'Read a note on the staff, pick its colour'},
-  {id:'h2c',name:'Sound → colour',d:'Hear a note, pick its colour'}
+  {id:'h2c',name:'Sound → colour',d:'Hear a note, pick its colour'},
+  {id:'ap',name:'Absolute pitch',d:'Hear a note, name it',ap:1}
 ];
 const KEYS=['1','2','3','4','5','6','7','8','9','0','-','='];
 const $=id=>document.getElementById(id);
-const VERSION='1.1.0';
+const VERSION='1.2.0';
 $('ver').textContent='v'+VERSION;$('ver2').textContent='v'+VERSION;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -344,6 +384,7 @@ let db={answers:[],sessions:[],build:{},levelups:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.answers))db={answers:s.answers,sessions:s.sessions||[],build:s.build&&typeof s.build==='object'?s.build:{},levelups:Array.isArray(s.levelups)?s.levelups:[]};}catch(e){}
 let prefs={theme:'auto',mode:'c2n',set:'b',len:20,shuf:1,range:30,smode:'all'};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}'));}catch(e){}
+prefs.ap=Object.assign({way:'b',notes:12,custom:[0,4,7],range:'mid',sound:'piano',clear:1,show:'both',ref:0,len:20},prefs.ap&&typeof prefs.ap==='object'?prefs.ap:{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}};
 const savePrefs=()=>{try{localStorage.setItem(KEY+'-prefs',JSON.stringify(prefs));}catch(e){}};
 
@@ -363,16 +404,31 @@ $('themeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if
 
 /* ---------- audio ---------- */
 let ac=null;
-function tone(pc,oct=4,dur=0.9){
+function actx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac;}
+// timbres: piano (default), sine, organ, string
+function tone(pc,oct=4,dur=0.9,tb='piano'){
   try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-    if(ac.state==='suspended')ac.resume();
-    const f=440*2**((pc-9)/12+(oct-4)),t=ac.currentTime,g=ac.createGain();
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.28,t+0.01);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    const ac=actx(),f=440*2**((pc-9)/12+(oct-4)),t=ac.currentTime,g=ac.createGain();
     g.connect(ac.destination);
-    [[1,'triangle',1],[2,'sine',0.35],[3,'sine',0.12]].forEach(([m,type,a])=>{
-      const o=ac.createOscillator(),og=ac.createGain();o.type=type;o.frequency.value=f*m;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+dur+0.05);
+    const att={piano:0.01,sine:0.03,organ:0.03,string:0.09}[tb]||0.01,lvl={piano:0.28,sine:0.3,organ:0.16,string:0.2}[tb]||0.28;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+att);
+    if(tb==='piano')g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    else{g.gain.setValueAtTime(lvl,t+Math.max(dur-0.15,att));g.gain.linearRampToValueAtTime(0,t+dur);}
+    let out=g;
+    if(tb==='string'){const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(f*5,9000);lp.connect(g);out=lp;}
+    const parts={piano:[[1,'triangle',1],[2,'sine',0.35],[3,'sine',0.12]],sine:[[1,'sine',1]],organ:[[1,'sine',1],[2,'sine',0.6],[3,'sine',0.35],[4,'sine',0.2]],string:[[1,'sawtooth',0.6]]}[tb]||[[1,'triangle',1]];
+    parts.forEach(([m,type,a])=>{
+      const o=ac.createOscillator(),og=ac.createGain();o.type=type;o.frequency.value=f*m;og.gain.value=a;o.connect(og);og.connect(out);o.start(t);o.stop(t+dur+0.05);
     });
+  }catch(e){}
+}
+// a short wash of noise and random tones, so the next note can't be judged against the last
+function clearEar(){
+  try{
+    const ac=actx(),t=ac.currentTime,n=Math.floor(ac.sampleRate*0.45),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+    const src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;g.gain.value=0.12;src.connect(g);g.connect(ac.destination);src.start(t);
+    for(let i=0;i<5;i++){const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.value=200+Math.random()*1200;og.gain.setValueAtTime(0.05,t);og.gain.linearRampToValueAtTime(0,t+0.4);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+0.42);}
   }catch(e){}
 }
 
@@ -421,7 +477,7 @@ function streakDays(list){
 
 /* ---------- build up ---------- */
 function bget(m){const b=db.build[m];if(b&&b.n>=2&&b.n<=12)return b;return db.build[m]={n:2,t:0};}
-function poolOf(set,m){return set==='b'?BUILD.slice(0,bget(m).n):set===7?NAT:[...Array(12).keys()];}
+function poolOf(set,m){return set==='b'?BUILD.slice(0,bget(m).n):set==='c'?[...prefs.ap.custom].sort((a,b)=>a-b):set===7?NAT:[...Array(12).keys()];}
 // progress towards the next note: 9 of the last 10 answers at this level right, and every note seen twice
 function bprog(m){
   const b=bget(m),pool=BUILD.slice(0,b.n),since=db.answers.filter(a=>a.m===m&&a.t>=b.t&&pool.includes(a.pc));
@@ -429,16 +485,16 @@ function bprog(m){
   return{n:b.n,seen,right,count:win.length,ready:win.length>=W&&right>=9&&seen,frac:Math.min(right/9,1)*(seen?1:0.9),fresh:!since.length};
 }
 function dotsHTML(n){return`<span class="dots">${BUILD.map((pc,i)=>`<i class="${i<n?'':'off'}" style="background:${col(pc)}" title="${NAMES[pc]}${i<n?'':' (not yet)'}"></i>`).join('')}</span>`;}
-function renderBuild(){
-  const box=$('bbox');box.classList.toggle('on',prefs.set==='b');if(prefs.set!=='b')return;
-  const p=bprog(prefs.mode),m=MODES.find(x=>x.id===prefs.mode).name,b=bget(prefs.mode);
+function renderBuild(boxId='bbox',mode=prefs.mode,show=prefs.set==='b'){
+  const box=$(boxId);box.classList.toggle('on',show);if(!show)return;
+  const p=bprog(mode),m=MODES.find(x=>x.id===mode).name,b=bget(mode);
   box.innerHTML=`<h3>Build up · ${esc(m)}: ${p.n} of 12 notes</h3>${dotsHTML(p.n)}
   <p>${b.done?'You have learned all twelve. Rounds now use every note.':`Next: <b style="color:var(--ink)">${SHORT[BUILD[p.n]]}</b>, ${CNAME[BUILD[p.n]]}, once you get 9 of your last 10 right.${p.count?` Now ${p.right} of your last ${p.count}.`:''}${p.right>=9&&!p.seen?' Every note also needs two answers at this level.':''}`}</p>
-  ${p.n>2||b.done?'<button class="linkbtn" id="bReset">Start again from two notes</button>':''}`;
+  ${p.n>2||b.done?`<button class="linkbtn bReset" data-m="${mode}">Start again from two notes</button>`:''}`;
 }
-$('bbox').addEventListener('click',e=>{
-  if(e.target.id!=='bReset')return;
-  if(e.target.dataset.arm){db.build[prefs.mode]={n:2,t:Date.now()};save();renderSetup();return;}
+document.addEventListener('click',e=>{
+  if(!e.target.classList||!e.target.classList.contains('bReset'))return;
+  if(e.target.dataset.arm){db.build[e.target.dataset.m]={n:2,t:Date.now()};save();renderSetup();renderPitch();return;}
   e.target.dataset.arm=1;e.target.textContent='Tap again to go back to two notes';
 });
 function drawLvl(){
@@ -447,20 +503,25 @@ function drawLvl(){
   $('lvl').innerHTML=`${dotsHTML(p.n)}<span>${p.n} of 12 notes</span>${b.done?'<span>· all learned</span>':`<span class="lbar" title="${p.right} of the last ${p.count} right"><i style="width:${p.frac*100}%"></i></span><span>next note at 9 of 10 right</span>`}`;
 }
 function showIntro(pcs){
-  S.locked=true;S.intro=true;
+  S.locked=true;S.intro=true;drawTop(S.q+1);
   const first=pcs.length>1;
   $('stage').innerHTML=`<div class="intro"><span class="muted">${first?'Your first two notes':'New note'}</span>
-    <div class="pair">${pcs.map(pc=>`<div><i style="background:${col(pc)}"></i><b>${SHORT[pc]}${FLAT[pc]?' / '+FLAT[pc]:''}</b><span>${CNAME[pc]}</span></div>`).join('')}</div>
-    <h2>${first?'Learn these two, then more join in':`${esc(NAMES[pcs[0]])} is ${CNAME[pcs[0]]}`}</h2></div>`;
+    <div class="pair">${pcs.map(pc=>`<button class="ipl" data-pc="${pc}" aria-label="Play ${NAMES[pc]}"><i style="background:${col(pc)}"></i><b>${SHORT[pc]}${FLAT[pc]?' / '+FLAT[pc]:''}</b><span>${CNAME[pc]}</span></button>`).join('')}</div>
+    <h2>${first?'Learn these two, then more join in':`${esc(NAMES[pcs[0]])} is ${CNAME[pcs[0]]}`}</h2>${S.mode==='ap'||S.mode==='h2c'?'<span class="muted">Tap a colour to hear it again</span>':''}</div>`;
   $('answers').innerHTML='';$('feedback').innerHTML='&nbsp;';
   $('next').textContent=first?'Start':'Got it';$('next').hidden=false;$('next').focus();
-  pcs.forEach((pc,i)=>setTimeout(()=>tone(pc,4,0.8),i*700));
+  pcs.forEach((pc,i)=>setTimeout(()=>tone(pc,4,0.8,timbreOf()),i*700));
   drawLvl();snap();
 }
 function advance(){clearTimeout(S.timer);S.intro=false;nextQ();}
 
 /* ---------- practise ---------- */
 let S=null; // session
+let hostId='practise',lastKind='colour';
+const H=()=>$(hostId);
+function mount(id){hostId=id;H().append(document.querySelector('.quiz'),$('summary'));}
+const TIMBRES=['piano','sine','organ','string'];
+function timbreOf(){return S&&S.ap?(S.timbre||(S.ap.sound==='mix'?'piano':S.ap.sound)):'piano';}
 function setSeg(id,attr,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr])===String(val)));}
 function modeIcon(id){
   const c=NC[theme];
@@ -470,10 +531,10 @@ function modeIcon(id){
   return`<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="var(--blue)"/><path d="M14 15h4l6-5v20l-6-5h-4z" fill="var(--on-blue)"/></svg>`;
 }
 function renderSetup(){
-  $('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}" aria-pressed="${prefs.mode===m.id}">${modeIcon(m.id)}<span><b>${m.name}</b><small>${m.d}</small></span></button>`).join('');
+  $('modes').innerHTML=MODES.filter(m=>!m.ap).map(m=>`<button class="mode" data-m="${m.id}" aria-pressed="${prefs.mode===m.id}">${modeIcon(m.id)}<span><b>${m.name}</b><small>${m.d}</small></span></button>`).join('');
   setSeg('setSeg','s',prefs.set);renderBuild();setSeg('lenSeg','l',prefs.len);setSeg('shufSeg','h',prefs.shuf);
-  const ns=noteStats(db.answers),m=ns.filter(x=>x.mastered).length;
-  $('prevSub').textContent=db.answers.length?`${m} of 12 mastered (9 of your last 10 right, in under 3 seconds). ${db.answers.length} answers so far.`:'No answers yet. Your accuracy on each note will show here.';
+  const cl=db.answers.filter(a=>a.m!=='ap'),ns=noteStats(cl),m=ns.filter(x=>x.mastered).length;
+  $('prevSub').textContent=cl.length?`${m} of 12 mastered (9 of your last 10 right, in under 3 seconds). ${cl.length} answers so far.`:'No answers yet. Your accuracy on each note will show here.';
   $('prevRows').innerHTML=ns.map((x,pc)=>noteRow(pc,x,false)).join('');
 }
 function noteRow(pc,x,withWas){
@@ -498,11 +559,19 @@ function pickNote(){
   for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i];}
   return pool[pool.length-1];
 }
-function startRound(){
-  S={mode:prefs.mode,set:prefs.set,len:prefs.len,shuf:prefs.shuf,q:0,right:0,streak:0,best:0,list:[],last:-1,t0:Date.now()};
-  $('practise').className='view on playing'+(S.set==='b'?' build':'');
+function startRound(kind){
+  kind=kind||lastKind;lastKind=kind;
+  const base={q:0,right:0,streak:0,best:0,list:[],last:-1,t0:Date.now()};
+  if(kind==='ap'){const a=prefs.ap;S={...base,mode:'ap',set:a.way==='b'?'b':a.notes==='c'?'c':+a.notes,len:a.len,shuf:0,ap:{range:a.range,sound:a.sound,clear:a.clear,show:a.show},refFirst:!!a.ref};}
+  else S={...base,mode:prefs.mode,set:prefs.set,len:prefs.len,shuf:prefs.shuf};
+  mount(kind==='ap'?'pitch':'practise');
+  H().className='view on playing'+(S.set==='b'?' build':'');scrollTo(0,0);
   S.unlocked=[];
-  if(S.set==='b'&&bprog(S.mode).fresh&&!bget(S.mode).done)S.pending=bget(S.mode).n===2?[0,7]:[BUILD[bget(S.mode).n-1]];
+  if(S.set==='b'&&!bget(S.mode).done){
+    const b=bget(S.mode);
+    if(!b.t){b.t=Date.now();save();}// build-up progress only counts answers from when you start it
+    if(bprog(S.mode).fresh)S.pending=b.n===2?[0,7]:[BUILD[b.n-1]];
+  }
   nextQ();
 }
 function nextQ(){
@@ -510,25 +579,40 @@ function nextQ(){
   if(S.pending){const p=S.pending;S.pending=null;return showIntro(p);}
   S.pc=pickNote();S.last=S.pc;S.locked=false;S.oct=Math.random()<0.5?4:5;
   if(S.oct===5&&S.pc>9)S.oct=4;
+  if(S.ap){const r=S.ap.range;S.oct=r==='mid'?4:r==='two'?3+Math.floor(Math.random()*2):2+Math.floor(Math.random()*4);S.timbre=S.ap.sound==='mix'?TIMBRES[Math.floor(Math.random()*4)]:S.ap.sound;}
   S.sp=spell(S.pc,S.oct);
   const pool=[...poolOf(S.set,S.mode)];
   if(S.shuf)for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   S.order=pool;S.q++;
   drawQ();S.shown=performance.now();
   if(S.mode==='h2c')tone(S.pc,S.oct);
+  if(S.ap)playAP();
+}
+function playAP(){
+  const id=S.qid=(S.qid||0)+1;let d=0;
+  const at=(ms,fn)=>setTimeout(()=>{if(S&&S.qid===id)fn();},ms);
+  if(S.refFirst){S.refFirst=false;tone(0,4,1.2,'piano');d=1700;at(200,()=>{$('feedback').innerHTML='<span class="muted">That was C, for reference</span>';});}
+  if(S.ap.clear){at(d,clearEar);d+=750;}
+  at(d,()=>{tone(S.pc,S.oct,1.3,S.timbre);S.shown=performance.now();});
+}
+function drawTop(q){
+  $('qNum').textContent=q;$('qOf').textContent=S.len?' of '+S.len:'';$('qRight').textContent=S.right;$('qStreak').textContent=S.streak;
+  $('progBar').style.width=(S.len?(q-1)/S.len*100:0)+'%';
 }
 function drawQ(){
-  $('qNum').textContent=S.q;$('qOf').textContent=S.len?' of '+S.len:'';$('qRight').textContent=S.right;$('qStreak').textContent=S.streak;
-  $('progBar').style.width=(S.len?(S.q-1)/S.len*100:0)+'%';
+  drawTop(S.q);
   const st=$('stage');
   if(S.mode==='c2n')st.innerHTML=`<span class="ask">Which note has this colour?</span><div class="disc" style="background:${col(S.pc)}"></div>`;
   else if(S.mode==='n2c')st.innerHTML=`<span class="ask">Which colour is this note?</span><div class="big">${S.sp.l}${S.sp.acc}</div>`;
   else if(S.mode==='s2c')st.innerHTML=`<span class="ask">Which colour is this note?</span><div class="staffbox">${staffSVG([S.sp],260)}</div>`;
+  else if(S.mode==='ap')st.innerHTML=`<span class="ask">Which note is this?</span><button class="play" id="replay" aria-label="Play the note again"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`;
   else st.innerHTML=`<span class="ask">Which colour is the note you hear?</span><button class="play" id="replay" aria-label="Play the note again"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button class="btn ghost ref" id="refC">Play C for reference</button>`;
   const n=S.order.length,A=$('answers');A.className='answers';
   A.style.setProperty('--cols',n<=7?n:6);A.style.setProperty('--mcols',n<=4?n:n<=6?3:4);A.style.maxWidth=n<6?n*210+'px':'';
   $('next').textContent='Next';drawLvl();
-  A.innerHTML=S.order.map((pc,i)=>S.mode==='c2n'
+  A.innerHTML=S.order.map((pc,i)=>S.mode==='ap'&&S.ap.show==='both'
+    ?`<button class="ans sw lab" data-pc="${pc}" style="background:${col(pc)}"><kbd>${KEYS[i]}</kbd><span>${SHORT[pc]}${FLAT[pc]?' '+FLAT[pc]:''}</span></button>`
+    :S.mode==='c2n'||S.mode==='ap'
     ?`<button class="ans" data-pc="${pc}"><kbd>${KEYS[i]}</kbd>${SHORT[pc]}${FLAT[pc]?`<small>${FLAT[pc]}</small>`:''}</button>`
     :`<button class="ans sw" data-pc="${pc}" aria-label="${CNAME[pc]}" style="background:${col(pc)}"><kbd>${KEYS[i]}</kbd><span>${SHORT[pc]}</span></button>`).join('');
   $('feedback').innerHTML='&nbsp;';$('next').hidden=true;
@@ -545,7 +629,8 @@ function answer(pc){
   A.querySelector(`[data-pc="${S.pc}"]`).classList.add('right');
   if(!ok)A.querySelector(`[data-pc="${pc}"]`).classList.add('wrong');
   $('feedback').innerHTML=ok?`<span class="ok">Right: ${esc(NAMES[S.pc])} is ${CNAME[S.pc]}</span>`:`<span class="no">That was ${esc(NAMES[S.pc])}, ${CNAME[S.pc]}. You chose ${esc(NAMES[pc])}, ${CNAME[pc]}.</span>`;
-  if(S.mode!=='h2c')tone(S.pc,S.oct,0.6);
+  if(S.ap){S.qid++;tone(S.pc,S.oct,0.9,S.timbre);if(!ok){S.chose=pc;$('feedback').innerHTML+=`<button class="cmp" id="cmp">Compare the two</button>`;}}
+  else if(S.mode!=='h2c')tone(S.pc,S.oct,0.6);
   if(S.set==='b'){
     const b=bget(S.mode);
     if(bprog(S.mode).ready&&!b.done){
@@ -555,16 +640,18 @@ function answer(pc){
     }
     drawLvl();
   }
-  if(ok)S.timer=setTimeout(advance,700);else $('next').hidden=false,$('next').focus();
+  if(ok)S.timer=setTimeout(advance,S.ap?1300:700);else $('next').hidden=false,$('next').focus();
   snap();
 }
 $('answers').addEventListener('click',e=>{const b=e.target.closest('.ans');if(b)answer(+b.dataset.pc);});
-$('stage').addEventListener('click',e=>{if(e.target.closest('#replay'))tone(S.pc,S.oct);if(e.target.closest('#refC'))tone(0,4);});
+$('stage').addEventListener('click',e=>{if(!S)return;if(e.target.closest('#replay'))tone(S.pc,S.oct,S.ap?1.3:0.9,timbreOf());if(e.target.closest('#refC'))tone(0,4);const ip=e.target.closest('.ipl');if(ip)tone(+ip.dataset.pc,4,0.8,timbreOf());});
+$('feedback').addEventListener('click',e=>{if(e.target.id!=='cmp'||!S)return;const t=timbreOf();tone(S.chose,S.oct,0.8,t);setTimeout(()=>S&&tone(S.pc,S.oct,0.8,t),900);});
 $('next').addEventListener('click',advance);
-$('start').addEventListener('click',startRound);
+$('start').addEventListener('click',()=>startRound('colour'));
 $('quit').addEventListener('click',()=>{clearTimeout(S&&S.timer);S.list.length?finish():(S=null,showSetup());});
 document.addEventListener('keydown',e=>{
-  if(!S||!$('practise').classList.contains('playing')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(!S||!H().classList.contains('playing')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if((e.key==='r'||e.key==='R')&&(S.ap||S.mode==='h2c')&&!S.intro){e.preventDefault();tone(S.pc,S.oct,S.ap?1.3:0.9,timbreOf());return;}
   const i=KEYS.indexOf(e.key);
   if(i>=0&&!S.intro&&i<S.order.length&&!S.locked){e.preventDefault();answer(S.order[i]);}
   else if((e.key==='Enter'||e.key===' ')&&S.locked&&document.activeElement.id!=='next'){e.preventDefault();advance();}
@@ -588,14 +675,14 @@ function finish(){
   <h2 style="font-size:20px;margin-bottom:10px">${Object.keys(miss).length?'Notes to work on':'No mistakes this round'}</h2>
   <div class="miss">${Object.entries(miss).sort((a,b)=>b[1]-a[1]).map(([pc,c])=>`<span class="chip"><i style="background:${col(+pc)}"></i>${esc(NAMES[pc])} · ${CNAME[pc]} · missed ${c}×</span>`).join('')}</div>
   <div class="acts" style="margin-top:24px"><button class="btn" id="again">Play again</button><button class="btn ghost" id="toStats">See statistics</button><button class="btn ghost" id="toSetup">Change settings</button></div>`;
-  S=null;$('practise').className='view on done';snap();
+  S=null;H().className='view on done';snap();
 }
 $('summary').addEventListener('click',e=>{
   if(e.target.id==='again')startRound();
   if(e.target.id==='toStats')location.hash='stats';
   if(e.target.id==='toSetup')showSetup();
 });
-function showSetup(){$('practise').className='view'+(cur==='practise'?' on':'');renderSetup();}
+function showSetup(){H().className='view'+(cur===hostId?' on':'');renderSetup();renderPitch();}
 
 /* ---------- learn ---------- */
 let lsel=-1;
@@ -694,7 +781,7 @@ function renderStats(){
   const top=Object.entries(cf).sort((a,b)=>b[1]-a[1]).slice(0,6);
   $('sConf').innerHTML=top.length?top.map(([k,c])=>{const[a,pc]=k.split('>').map(Number);return`<div><i style="background:${col(a)}"></i><b>${SHORT[a]}</b> <span class="muted">${CNAME[a]}</span> <span class="muted">for</span> <i style="background:${col(pc)}"></i><b>${SHORT[pc]}</b> <span class="muted">${CNAME[pc]}</span> <span class="muted">· ${c}×</span></div>`;}).join(''):'<div class="empty">No mistakes in this period.</div>';
   // modes table
-  const rows=MODES.map(m=>{const l=all.filter(a=>a.m===m.id&&a.t>=start);const b=sample?{n:[5,3,2,2][MODES.indexOf(m)],t:1}:db.build[m.id];return`<tr><td>${esc(m.name)}</td><td>${l.length}</td><td>${l.length?pct(l.filter(a=>a.ok).length,l.length)+'%':'–'}</td><td>${l.length?secs(median(l.map(a=>a.ms))):'–'}</td><td>${b&&b.t?(b.done?'All 12 ✓':b.n+' / 12'):'–'}</td></tr>`;});
+  const rows=MODES.map(m=>{const l=all.filter(a=>a.m===m.id&&a.t>=start);const b=sample?{n:[5,3,2,2,3][MODES.indexOf(m)],t:1}:db.build[m.id];return`<tr><td>${esc(m.name)}</td><td>${l.length}</td><td>${l.length?pct(l.filter(a=>a.ok).length,l.length)+'%':'–'}</td><td>${l.length?secs(median(l.map(a=>a.ms))):'–'}</td><td>${b&&b.t?(b.done?'All 12 ✓':b.n+' / 12'):'–'}</td></tr>`;});
   $('sModes').innerHTML=`<thead><tr><th>Mode</th><th>Answers</th><th>Accuracy</th><th>Median time</th><th>Build up</th></tr></thead><tbody>${rows.join('')}</tbody>`;
   // sessions
   const ss=(sample?[]:db.sessions).filter(s=>(prefs.smode==='all'||s.m===prefs.smode)).slice(-8).reverse();
@@ -732,7 +819,7 @@ $('copyData').addEventListener('click',async()=>{const t=JSON.stringify(db);$('d
 $('loadData').addEventListener('click',()=>{try{const d=JSON.parse($('dataBox').value);if(!Array.isArray(d.answers))throw 0;
   const ok=d.answers.filter(a=>a&&typeof a.t==='number'&&a.pc>=0&&a.pc<12&&a.a>=0&&a.a<12&&typeof a.ms==='number').map(a=>({t:a.t,m:String(a.m),pc:a.pc|0,a:a.a|0,ok:!!a.ok,ms:a.ms|0}));
   const seen=new Set(db.answers.map(a=>a.t+'-'+a.pc));ok.forEach(a=>{if(!seen.has(a.t+'-'+a.pc))db.answers.push(a);});db.answers.sort((x,y)=>x.t-y.t);
-  (Array.isArray(d.sessions)?d.sessions:[]).forEach(s=>{if(s&&typeof s.t==='number'&&!db.sessions.some(x=>x.t===s.t))db.sessions.push({t:s.t,m:String(s.m),set:s.set==='b'?'b':s.set|0,n:s.n|0,r:s.r|0,ms:s.ms|0,best:s.best|0});});
+  (Array.isArray(d.sessions)?d.sessions:[]).forEach(s=>{if(s&&typeof s.t==='number'&&!db.sessions.some(x=>x.t===s.t))db.sessions.push({t:s.t,m:String(s.m),set:s.set==='b'||s.set==='c'?s.set:s.set|0,n:s.n|0,r:s.r|0,ms:s.ms|0,best:s.best|0});});
   if(d.build&&typeof d.build==='object')MODES.forEach(({id})=>{const o=d.build[id];if(o&&o.n>=2&&o.n<=12&&(!db.build[id]||o.n>db.build[id].n))db.build[id]={n:o.n|0,t:+o.t||0,done:!!o.done};});
   (Array.isArray(d.levelups)?d.levelups:[]).forEach(u=>{if(u&&typeof u.t==='number'&&!db.levelups.some(x=>x.t===u.t))db.levelups.push({t:u.t,m:String(u.m),n:u.n|0});});
   db.sessions.sort((x,y)=>x.t-y.t);save();$('dataMsg').textContent=`Loaded. ${db.answers.length} answers in total.`;renderAll();}catch(e){$('dataMsg').textContent='That text is not progress copied from this trainer.';}});
@@ -740,17 +827,38 @@ let armed=false;
 $('resetData').addEventListener('click',()=>{if(!armed){armed=true;$('resetData').textContent='Tap again to delete everything';setTimeout(()=>{armed=false;$('resetData').textContent='Delete all progress';},4000);return;}
   db={answers:[],sessions:[],build:{},levelups:[]};save();armed=false;$('resetData').textContent='Delete all progress';$('dataMsg').textContent='All progress deleted.';renderAll();});
 
+/* ---------- absolute pitch setup ---------- */
+function renderPitch(){
+  const a=prefs.ap;
+  document.querySelectorAll('#apWay .mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===a.way));
+  $('apNotesF').hidden=a.way==='b';
+  setSeg('apNotes','n',a.notes);setSeg('apRange','r',a.range);setSeg('apSound','s',a.sound);setSeg('apClear','c',a.clear);setSeg('apShow','v',a.show);setSeg('apRef','f',a.ref);setSeg('apLen','l',a.len);
+  $('apCustom').hidden=a.notes!=='c';
+  $('apCustom').innerHTML=[...Array(12).keys()].map(pc=>`<button data-pc="${pc}" aria-pressed="${a.custom.includes(pc)}"><i style="background:${col(pc)}"></i>${SHORT[pc]}</button>`).join('');
+  renderBuild('apBox','ap',a.way==='b');
+  const l=db.answers.filter(x=>x.m==='ap'),ns=noteStats(l),m=ns.filter(x=>x.mastered).length;
+  $('apSub').textContent=l.length?`${m} of 12 mastered. ${l.length} notes named so far.`:'Nothing named yet. Your accuracy on each pitch will show here.';
+  $('apRows').innerHTML=ns.map((x,pc)=>noteRow(pc,x,false)).join('');
+}
+const apSet=(k,v)=>{prefs.ap[k]=v;savePrefs();renderPitch();};
+$('apWay').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)apSet('way',b.dataset.w);});
+[['apNotes','n','notes'],['apRange','r','range'],['apSound','s','sound'],['apClear','c','clear'],['apShow','v','show'],['apRef','f','ref'],['apLen','l','len']].forEach(([id,at,k])=>
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset[at];apSet(k,/^\d+$/.test(v)?+v:v);if(k==='sound'&&v!=='mix')tone(0,4,0.9,v);}));
+$('apCustom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pc=+b.dataset.pc,c=prefs.ap.custom;
+  if(c.includes(pc)){if(c.length>2)c.splice(c.indexOf(pc),1);}else c.push(pc);tone(pc,4,0.6,prefs.ap.sound==='mix'?'piano':prefs.ap.sound);savePrefs();renderPitch();});
+$('apStart').addEventListener('click',()=>startRound('ap'));
+
 /* ---------- routing ---------- */
 let cur='practise';
 function route(){
-  const h=location.hash.slice(1);cur=['practise','learn','stats'].includes(h)?h:'practise';
+  const h=location.hash.slice(1);cur=['practise','pitch','learn','stats'].includes(h)?h:'practise';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===cur));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===cur));
-  if(cur==='stats')renderStats();if(cur==='learn')renderLearn();if(cur==='practise'&&!S&&!$('practise').classList.contains('done'))renderSetup();
+  if(cur==='stats')renderStats();if(cur==='learn')renderLearn();if(cur==='practise'&&!(hostId==='practise'&&(S||$('practise').classList.contains('done'))))renderSetup();if(cur==='pitch')renderPitch();
 }
 function renderAll(){
   if(S&&!S.intro)drawQ(),S.locked&&($('answers').classList.add('reveal'));else if(S)drawLvl();
-  renderSetup();if(cur==='learn')renderLearn();if(cur==='stats')renderStats();
+  renderSetup();renderPitch();if(cur==='learn')renderLearn();if(cur==='stats')renderStats();
 }
 addEventListener('hashchange',route);
 
@@ -758,7 +866,7 @@ addEventListener('hashchange',route);
 function snap(){window.claude?.hot?.snapshot?.(()=>({S:S&&{...S,timer:0,locked:false,q:S.q-1}}));}
 function boot(d){
   route();applyTheme();
-  if(d&&d.S&&d.S.mode&&cur==='practise'){S=d.S;S.intro=false;$('practise').className='view on playing'+(S.set==='b'?' build':'');nextQ();}
+  if(d&&d.S&&d.S.mode){const k=d.S.mode==='ap'?'pitch':'practise';if(cur===k){S=d.S;S.intro=false;lastKind=k==='pitch'?'ap':'colour';mount(k);H().className='view on playing'+(S.set==='b'?' build':'');nextQ();}}
   snap();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
