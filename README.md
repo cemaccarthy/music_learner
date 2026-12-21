@@ -2,7 +2,7 @@
 
 <img src="icons/icon.svg" width="96" alt="Musical Learner icon: the twelve Neuro-Chroma colours around a note">
 
-**Version 2.1.0**
+**Version 2.2.0**
 
 Learn the **Neuro-Chroma** colour of every note — the pitch-class colours used by the Neuro-Chroma Light and Dark themes in [codeABC](https://github.com/cemaccarthy/codeABC) — and watch your progress grow.
 
@@ -35,7 +35,7 @@ Light uses the slightly deeper colours, Dark the slightly brighter ones, exactly
   - *Build up*: start with C and G and add one note each time you get 9 of your last 10 right, with its own level, separate from the colour modes.
   - *Free practice*: all 12 notes, naturals only, or any notes you choose.
   - Options for both: octave range (around middle C, two octaves or four), sound (piano, pure tone, organ or a mix), a burst of noise before each note to clear the ear, answer buttons with names and colours or names only, and an optional C at the start of a round. After a wrong answer, *Compare the two* plays your choice and the right note one after the other. Press `R` to hear the note again.
-- **Typing answers** — in *Colour → note* and *Absolute pitch*, type the note name: a letter `C`–`B`, then `#` (or `s`) for sharp or `b` for flat, or hold `Shift` with the letter for a sharp (Shift only counts if you press it after the question appears, so a Shift still held from the last answer is ignored) and `Tab` with the letter for a flat (you can also tap `Tab` just before the letter). When a sharp or flat of that letter is among the answers, the app highlights the candidates and waits a second for `#` or `b`; `Enter` takes the natural at once and `Esc` cancels. The colour-picking modes keep the number keys, since typing the note there would give the answer away.
+- **Typing answers** — in *Colour → note* and *Absolute pitch*, type the note name and it is answered at once: a letter `C`–`B` on its own is the natural, `Shift` + letter is the sharp, and `Tab` + letter is the flat (Tab can be held or tapped just before the letter). Shift only counts if you press it after the question appears, so a Shift still held from the last answer is ignored. The colour-picking modes keep the number keys, since typing the note there would give the answer away.
 - **Learn** — a colour wheel, keyboard and staff with every note coloured; tap one to hear it.
 - **Statistics** — accuracy, answer count, median speed, notes mastered and day streak, each compared with the period before; accuracy and speed by day; every note's first-20 vs last-20 accuracy; a practice calendar; the colours you mix up most; results by mode and recent rounds. Filter by 7 / 30 / 90 days or all time, and by mode.
 - **Neuro-Chroma Light and Dark themes**, following your device until you choose one.
@@ -56,6 +56,9 @@ The data is one JSON file, `musical-learner/progress.json` by default (you can c
 - The app needs to reach `api.github.com`. Open it from its own address (for example GitHub Pages) or as a local file. If GitHub can't be reached (offline, or a page that blocks other sites, such as the Claude artifact preview), the link screen offers **Use on this device for now**, which keeps progress in the browser until you link.
 
 ## Changelog
+
+### 2.2.0
+- Typed answers register immediately: a letter alone is the natural, `Shift` + letter the sharp, `Tab` + letter the flat. The one-second wait for a following `#` or `b` (and typing `#`/`b` after the letter) is gone.
 
 ### 2.1.0
 - Fixed: a Shift key still held, or reported as held, from the previous answer (for example after typing `#`) turned the next natural note into a sharp. Shift now only means sharp if it is pressed after the question appears, and any half-typed note, pending sharp or flat, or armed Tab is cleared when a new question is shown.
