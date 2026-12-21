@@ -245,7 +245,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;background:
         <div class="field"><span>Questions per round</span><div class="seg" id="lenSeg"><button data-l="10">10</button><button data-l="20">20</button><button data-l="40">40</button><button data-l="0">Endless</button></div></div>
         <div class="field"><span>Answer buttons</span><div class="seg" id="shufSeg"><button data-h="1">Shuffled</button><button data-h="0">In pitch order</button></div></div>
         <button class="btn" id="start">Start round</button>
-        <p class="muted" style="font-size:13px;margin-top:10px">Notes you get wrong or answer slowly come up more often. On a keyboard, type the note name (C, D, E… with # for sharp or b for flat) in Colour → note, or press 1–9, 0, - and = for the answer buttons.</p>
+        <p class="muted" style="font-size:13px;margin-top:10px">Notes you get wrong or answer slowly come up more often. On a keyboard, type the note name (C, D, E… with # or Shift for sharp, b or Tab for flat) in Colour → note, or press 1–9, 0, - and = for the answer buttons.</p>
       </div>
       <div class="preview">
         <div class="bbox" id="bbox"></div>
@@ -289,7 +289,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;background:
         <div class="field"><span>Reference note</span><div class="seg" id="apRef"><button data-f="0">None</button><button data-f="1">Play C when a round starts</button></div></div>
         <div class="field"><span>Questions per round</span><div class="seg" id="apLen"><button data-l="10">10</button><button data-l="20">20</button><button data-l="40">40</button><button data-l="0">Endless</button></div></div>
         <button class="btn" id="apStart">Start</button>
-        <p class="muted" style="font-size:13px;margin-top:10px">Headphones help. The noise before each note stops you working it out from the one before. Type the note name to answer: a letter, then # for sharp or b for flat (or hold Shift for sharp). Press R to hear the note again.</p>
+        <p class="muted" style="font-size:13px;margin-top:10px">Headphones help. The noise before each note stops you working it out from the one before. Type the note name to answer: a letter, then # for sharp or b for flat (or Shift+letter for sharp, Tab+letter for flat). Press R to hear the note again.</p>
       </div>
       <div class="preview">
         <div class="bbox" id="apBox"></div>
@@ -380,7 +380,7 @@ const MODES=[
 ];
 const KEYS=['1','2','3','4','5','6','7','8','9','0','-','='];
 const $=id=>document.getElementById(id);
-const VERSION='1.3.0';
+const VERSION='1.4.0';
 $('ver').textContent='v'+VERSION;$('ver2').textContent='v'+VERSION;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -615,7 +615,7 @@ function drawQ(){
   const n=S.order.length,A=$('answers');A.className='answers';
   A.style.setProperty('--cols',n<=7?n:6);A.style.setProperty('--mcols',n<=4?n:n<=6?3:4);A.style.maxWidth=n<6?n*210+'px':'';
   $('next').textContent='Next';drawLvl();
-  $('khint').innerHTML=typed()?'Type the note: <kbd>C</kbd>–<kbd>B</kbd>, then <kbd>#</kbd> for sharp or <kbd>b</kbd> for flat · <kbd>Shift</kbd>+letter for sharp · or <kbd>1</kbd>–<kbd>=</kbd>':'Keys <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> pick the buttons in order';
+  $('khint').innerHTML=typed()?'Type the note: <kbd>C</kbd>–<kbd>B</kbd>, then <kbd>#</kbd> for sharp or <kbd>b</kbd> for flat · <kbd>Shift</kbd>+letter for sharp · <kbd>Tab</kbd>+letter for flat · or <kbd>1</kbd>–<kbd>=</kbd>':'Keys <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> pick the buttons in order';
   A.innerHTML=S.order.map((pc,i)=>S.mode==='ap'&&S.ap.show==='both'
     ?`<button class="ans sw lab" data-pc="${pc}" style="background:${col(pc)}"><kbd>${KEYS[i]}</kbd><span>${SHORT[pc]}${FLAT[pc]?' '+FLAT[pc]:''}</span></button>`
     :S.mode==='c2n'||S.mode==='ap'
@@ -655,7 +655,7 @@ $('feedback').addEventListener('click',e=>{if(e.target.id!=='cmp'||!S)return;con
 $('next').addEventListener('click',advance);
 $('start').addEventListener('click',()=>startRound('colour'));
 $('quit').addEventListener('click',()=>{clearTimeout(S&&S.timer);S.list.length?finish():(S=null,showSetup());});
-/* typing note names: C–B, then # (or s, +) for sharp, b for flat; Shift+letter for sharp */
+/* typing note names: C–B, then # (or s, +) for sharp, b for flat; Shift+letter for sharp, Tab+letter for flat */
 const typed=()=>S&&(S.mode==='c2n'||S.mode==='ap');
 const LETTER={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const black=pc=>SHORT[pc].length>1;
@@ -667,6 +667,10 @@ function commitKey(pc){
 }
 function typeKey(e){
   const k=e.key;
+  // Tab arms a flat for the next letter (held or tapped first); during a round it doesn't move focus
+  if(k==='Tab'){e.preventDefault();if(e.repeat)return true;clearPend();S.flatArm=true;clearTimeout(S.flatT);
+    S.flatT=setTimeout(()=>{if(S&&S.flatArm){S.flatArm=false;if(!S.locked)$('feedback').innerHTML='&nbsp;';}},1500);
+    $('feedback').innerHTML='<span class="muted">♭ … now type the note</span>';return true;}
   if(S.pend){
     const {nat}=S.pend,sh=(nat+1)%12,fl=(nat+11)%12;
     if(k==='#'||k==='s'||k==='S'||k==='+'){e.preventDefault();commitKey(black(sh)?sh:nat);return true;}
@@ -678,6 +682,7 @@ function typeKey(e){
   if(!L)return false;
   e.preventDefault();clearPend();
   const nat=LETTER[L],sh=(nat+1)%12,fl=(nat+11)%12;
+  if(S.flatArm){S.flatArm=false;clearTimeout(S.flatT);commitKey(black(fl)?fl:nat);return true;}
   if(e.shiftKey&&black(sh)){commitKey(sh);return true;}
   const opts=[black(sh)&&S.order.includes(sh)?sh:-1,black(fl)&&S.order.includes(fl)?fl:-1].filter(x=>x>=0);
   if(!opts.length){commitKey(nat);return true;}

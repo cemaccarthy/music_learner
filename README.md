@@ -2,7 +2,7 @@
 
 <img src="icons/icon.svg" width="96" alt="Musical Learner icon: the twelve Neuro-Chroma colours around a note">
 
-**Version 1.3.0**
+**Version 1.4.0**
 
 Learn the **Neuro-Chroma** colour of every note — the pitch-class colours used by the Neuro-Chroma Light and Dark themes in [codeABC](https://github.com/cemaccarthy/codeABC) — and watch your progress grow.
 
@@ -35,7 +35,7 @@ Light uses the slightly deeper colours, Dark the slightly brighter ones, exactly
   - *Build up*: start with C and G and add one note each time you get 9 of your last 10 right, with its own level, separate from the colour modes.
   - *Free practice*: all 12 notes, naturals only, or any notes you choose.
   - Options for both: octave range (around middle C, two octaves or four), sound (piano, pure tone, organ or a mix), a burst of noise before each note to clear the ear, answer buttons with names and colours or names only, and an optional C at the start of a round. After a wrong answer, *Compare the two* plays your choice and the right note one after the other. Press `R` to hear the note again.
-- **Typing answers** — in *Colour → note* and *Absolute pitch*, type the note name: a letter `C`–`B`, then `#` (or `s`) for sharp or `b` for flat, or hold `Shift` with the letter for a sharp. When a sharp or flat of that letter is among the answers, the app highlights the candidates and waits a second for `#` or `b`; `Enter` takes the natural at once and `Esc` cancels. The colour-picking modes keep the number keys, since typing the note there would give the answer away.
+- **Typing answers** — in *Colour → note* and *Absolute pitch*, type the note name: a letter `C`–`B`, then `#` (or `s`) for sharp or `b` for flat, or hold `Shift` with the letter for a sharp and `Tab` with the letter for a flat (you can also tap `Tab` just before the letter). When a sharp or flat of that letter is among the answers, the app highlights the candidates and waits a second for `#` or `b`; `Enter` takes the natural at once and `Esc` cancels. The colour-picking modes keep the number keys, since typing the note there would give the answer away.
 - **Learn** — a colour wheel, keyboard and staff with every note coloured; tap one to hear it.
 - **Statistics** — accuracy, answer count, median speed, notes mastered and day streak, each compared with the period before; accuracy and speed by day; every note's first-20 vs last-20 accuracy; a practice calendar; the colours you mix up most; results by mode and recent rounds. Filter by 7 / 30 / 90 days or all time, and by mode.
 - **Neuro-Chroma Light and Dark themes**, following your device until you choose one.
@@ -43,6 +43,9 @@ Light uses the slightly deeper colours, Dark the slightly brighter ones, exactly
 Progress is stored in your browser. *Statistics → Move or reset your progress* copies it to another device or deletes it.
 
 ## Changelog
+
+### 1.4.0
+- `Tab` + note letter types a flat (`Tab`+`E` is E♭), to match `Shift` + letter for a sharp. Tab can be held or tapped just before the letter.
 
 ### 1.3.0
 - Type answers on the keyboard by note name (`C`–`B`, with `#` or `b`, or `Shift` for sharp) in *Colour → note* and *Absolute pitch*, with the candidate buttons highlighted while it waits for a sharp or flat.
