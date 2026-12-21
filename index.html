@@ -90,8 +90,7 @@ main.wrap{padding-top:26px;padding-bottom:60px}
 .ref{position:absolute;bottom:14px;right:16px}
 .feedback{min-height:28px;text-align:center;font-weight:600;margin:0 0 12px}
 .feedback .ok{color:var(--good)}.feedback .no{color:var(--bad)}
-.answers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.answers.n7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.answers{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));gap:10px;margin:0 auto}
 .ans{border:1px solid var(--line);background:var(--raised);border-radius:14px;min-height:64px;font:600 20px Outfit,sans-serif;position:relative;padding:6px 4px;transition:transform .1s}
 .ans small{display:block;font:500 12px Inter,sans-serif;color:var(--muted)}
 .ans.sw{border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
@@ -103,6 +102,23 @@ main.wrap{padding-top:26px;padding-bottom:60px}
 .ans kbd{position:absolute;top:3px;left:6px;font:500 10px Inter,sans-serif;color:var(--muted)}
 .ans.sw kbd{color:#fff;mix-blend-mode:difference}
 .qfoot{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+.lvl{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:-4px 0 14px;font-size:14px;color:var(--muted)}
+#practise.build .lvl{display:flex}
+.dots{display:inline-flex;gap:5px;flex-wrap:wrap;vertical-align:middle}.dots i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.dots i.off{background:none!important;border:2px dashed var(--line)}
+.lbar{flex:1 1 140px;max-width:240px;height:6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.lbar i{display:block;height:100%;background:var(--yellow);transition:width .25s}
+.intro{text-align:center;display:grid;gap:14px;justify-items:center}
+.intro .pair{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.intro .pair div{display:grid;gap:8px;justify-items:center}
+.intro .pair i{width:min(30vw,150px);aspect-ratio:1;border-radius:50%;display:block}
+.intro b{font:700 34px/1 Outfit,sans-serif}
+.intro h2{font-size:24px}
+.bbox{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px;display:none}
+.bbox.on{display:block}
+.bbox h3{font-size:17px;margin-bottom:8px}
+.bbox p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:8px 0;color:var(--blue);font-weight:600;font-size:14px;min-height:44px}
 .sumhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:22px}
 .sumhead h1{font-size:clamp(32px,5vw,48px)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 22px}
@@ -180,8 +196,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;background:
 
 @media(max-width:820px){
   .setup,.learn,.grid2{grid-template-columns:minmax(0,1fr)}
-  .answers{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .answers.n7{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .answers{grid-template-columns:repeat(var(--mcols,4),minmax(0,1fr))}
   .ans kbd{display:none}
 }
 @media(max-width:600px){header{position:static}.bar{gap:8px}.modes{grid-template-columns:minmax(0,1fr)}nav a{padding:10px 9px}.brand span{display:none}.stage{min-height:230px}.seg button{padding:8px 10px}}
@@ -212,13 +227,14 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;background:
         <h1>Learn the colour of every note</h1>
         <p class="lede">Neuro-Chroma gives each of the twelve pitch classes its own colour, from C red to B magenta-violet. Answer short rounds until you can name a colour on sight.</p>
         <div class="field"><span>What to practise</span><div class="modes" id="modes"></div></div>
-        <div class="field"><span>Notes</span><div class="seg" id="setSeg"><button data-s="12">All 12</button><button data-s="7">Naturals only</button></div></div>
+        <div class="field"><span>Notes</span><div class="seg" id="setSeg"><button data-s="b">Build up</button><button data-s="12">All 12</button><button data-s="7">Naturals only</button></div></div>
         <div class="field"><span>Questions per round</span><div class="seg" id="lenSeg"><button data-l="10">10</button><button data-l="20">20</button><button data-l="40">40</button><button data-l="0">Endless</button></div></div>
         <div class="field"><span>Answer buttons</span><div class="seg" id="shufSeg"><button data-h="1">Shuffled</button><button data-h="0">In pitch order</button></div></div>
         <button class="btn" id="start">Start round</button>
         <p class="muted" style="font-size:13px;margin-top:10px">Notes you get wrong or answer slowly come up more often. Keys 1–9, 0, - and = pick an answer.</p>
       </div>
       <div class="preview">
+        <div class="bbox" id="bbox"></div>
         <h2>Your notes today</h2>
         <p class="muted" style="font-size:14px;margin:0 0 14px" id="prevSub"></p>
         <div class="nrows" id="prevRows"></div>
@@ -230,6 +246,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;background:
         <div class="prog"><i id="progBar"></i></div>
         <div class="qstat"><span>Question <b id="qNum">1</b><span id="qOf"></span></span><span>Right <b id="qRight">0</b></span><span>Streak <b id="qStreak">0</b></span></div>
       </div>
+      <div class="lvl" id="lvl"></div>
       <div class="stage" id="stage"></div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
       <div class="answers" id="answers"></div>
@@ -308,6 +325,8 @@ const NC={
   dark:['#ff5c5c','#ff7f4a','#ffa23f','#ffc23a','#ffe45a','#9be46c','#43b75c','#45cdf2','#5e8fff','#8273ff','#b47dff','#ea6fce']
 };
 const NAT=[0,2,4,5,7,9,11];
+// Build up: start with two far-apart colours, then add one note at a time, naturals first
+const BUILD=[0,7,4,9,2,5,11,6,10,1,8,3];
 const MODES=[
   {id:'c2n',name:'Colour → note',d:'See a colour, name its note'},
   {id:'n2c',name:'Note → colour',d:'See a note name, pick its colour'},
@@ -316,14 +335,14 @@ const MODES=[
 ];
 const KEYS=['1','2','3','4','5','6','7','8','9','0','-','='];
 const $=id=>document.getElementById(id);
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 $('ver').textContent='v'+VERSION;$('ver2').textContent='v'+VERSION;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const KEY='nc-trainer-v1';
-let db={answers:[],sessions:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.answers))db={answers:s.answers,sessions:s.sessions||[]};}catch(e){}
-let prefs={theme:'auto',mode:'c2n',set:12,len:20,shuf:1,range:30,smode:'all'};
+let db={answers:[],sessions:[],build:{},levelups:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.answers))db={answers:s.answers,sessions:s.sessions||[],build:s.build&&typeof s.build==='object'?s.build:{},levelups:Array.isArray(s.levelups)?s.levelups:[]};}catch(e){}
+let prefs={theme:'auto',mode:'c2n',set:'b',len:20,shuf:1,range:30,smode:'all'};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}'));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}};
 const savePrefs=()=>{try{localStorage.setItem(KEY+'-prefs',JSON.stringify(prefs));}catch(e){}};
@@ -400,6 +419,46 @@ function streakDays(list){
   return n;
 }
 
+/* ---------- build up ---------- */
+function bget(m){const b=db.build[m];if(b&&b.n>=2&&b.n<=12)return b;return db.build[m]={n:2,t:0};}
+function poolOf(set,m){return set==='b'?BUILD.slice(0,bget(m).n):set===7?NAT:[...Array(12).keys()];}
+// progress towards the next note: 9 of the last 10 answers at this level right, and every note seen twice
+function bprog(m){
+  const b=bget(m),pool=BUILD.slice(0,b.n),since=db.answers.filter(a=>a.m===m&&a.t>=b.t&&pool.includes(a.pc));
+  const W=10,win=since.slice(-W),right=win.filter(a=>a.ok).length,seen=pool.every(pc=>since.filter(a=>a.pc===pc).length>=2);
+  return{n:b.n,seen,right,count:win.length,ready:win.length>=W&&right>=9&&seen,frac:Math.min(right/9,1)*(seen?1:0.9),fresh:!since.length};
+}
+function dotsHTML(n){return`<span class="dots">${BUILD.map((pc,i)=>`<i class="${i<n?'':'off'}" style="background:${col(pc)}" title="${NAMES[pc]}${i<n?'':' (not yet)'}"></i>`).join('')}</span>`;}
+function renderBuild(){
+  const box=$('bbox');box.classList.toggle('on',prefs.set==='b');if(prefs.set!=='b')return;
+  const p=bprog(prefs.mode),m=MODES.find(x=>x.id===prefs.mode).name,b=bget(prefs.mode);
+  box.innerHTML=`<h3>Build up · ${esc(m)}: ${p.n} of 12 notes</h3>${dotsHTML(p.n)}
+  <p>${b.done?'You have learned all twelve. Rounds now use every note.':`Next: <b style="color:var(--ink)">${SHORT[BUILD[p.n]]}</b>, ${CNAME[BUILD[p.n]]}, once you get 9 of your last 10 right.${p.count?` Now ${p.right} of your last ${p.count}.`:''}${p.right>=9&&!p.seen?' Every note also needs two answers at this level.':''}`}</p>
+  ${p.n>2||b.done?'<button class="linkbtn" id="bReset">Start again from two notes</button>':''}`;
+}
+$('bbox').addEventListener('click',e=>{
+  if(e.target.id!=='bReset')return;
+  if(e.target.dataset.arm){db.build[prefs.mode]={n:2,t:Date.now()};save();renderSetup();return;}
+  e.target.dataset.arm=1;e.target.textContent='Tap again to go back to two notes';
+});
+function drawLvl(){
+  if(!S||S.set!=='b')return;
+  const p=bprog(S.mode),b=bget(S.mode);
+  $('lvl').innerHTML=`${dotsHTML(p.n)}<span>${p.n} of 12 notes</span>${b.done?'<span>· all learned</span>':`<span class="lbar" title="${p.right} of the last ${p.count} right"><i style="width:${p.frac*100}%"></i></span><span>next note at 9 of 10 right</span>`}`;
+}
+function showIntro(pcs){
+  S.locked=true;S.intro=true;
+  const first=pcs.length>1;
+  $('stage').innerHTML=`<div class="intro"><span class="muted">${first?'Your first two notes':'New note'}</span>
+    <div class="pair">${pcs.map(pc=>`<div><i style="background:${col(pc)}"></i><b>${SHORT[pc]}${FLAT[pc]?' / '+FLAT[pc]:''}</b><span>${CNAME[pc]}</span></div>`).join('')}</div>
+    <h2>${first?'Learn these two, then more join in':`${esc(NAMES[pcs[0]])} is ${CNAME[pcs[0]]}`}</h2></div>`;
+  $('answers').innerHTML='';$('feedback').innerHTML='&nbsp;';
+  $('next').textContent=first?'Start':'Got it';$('next').hidden=false;$('next').focus();
+  pcs.forEach((pc,i)=>setTimeout(()=>tone(pc,4,0.8),i*700));
+  drawLvl();snap();
+}
+function advance(){clearTimeout(S.timer);S.intro=false;nextQ();}
+
 /* ---------- practise ---------- */
 let S=null; // session
 function setSeg(id,attr,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr])===String(val)));}
@@ -412,7 +471,7 @@ function modeIcon(id){
 }
 function renderSetup(){
   $('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}" aria-pressed="${prefs.mode===m.id}">${modeIcon(m.id)}<span><b>${m.name}</b><small>${m.d}</small></span></button>`).join('');
-  setSeg('setSeg','s',prefs.set);setSeg('lenSeg','l',prefs.len);setSeg('shufSeg','h',prefs.shuf);
+  setSeg('setSeg','s',prefs.set);renderBuild();setSeg('lenSeg','l',prefs.len);setSeg('shufSeg','h',prefs.shuf);
   const ns=noteStats(db.answers),m=ns.filter(x=>x.mastered).length;
   $('prevSub').textContent=db.answers.length?`${m} of 12 mastered (9 of your last 10 right, in under 3 seconds). ${db.answers.length} answers so far.`:'No answers yet. Your accuracy on each note will show here.';
   $('prevRows').innerHTML=ns.map((x,pc)=>noteRow(pc,x,false)).join('');
@@ -422,15 +481,16 @@ function noteRow(pc,x,withWas){
   return`<div class="nrow" title="${NAMES[pc]} (${CNAME[pc]}): ${x.n} answers"><div class="nm"><i style="background:${col(pc)}"></i>${SHORT[pc]}</div><div class="track"><div class="fill" style="width:${now}%;background:${col(pc)}"></div>${withWas&&x.was!=null&&x.n>20?`<div class="was" style="left:calc(${x.was*100}% - 1px)"></div>`:''}</div><div class="v">${lab}</div></div>`;
 }
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;prefs.mode=b.dataset.m;savePrefs();renderSetup();});
-$('setSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.set=+b.dataset.s;savePrefs();renderSetup();});
+$('setSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.set=b.dataset.s==='b'?'b':+b.dataset.s;savePrefs();renderSetup();});
 $('lenSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.len=+b.dataset.l;savePrefs();renderSetup();});
 $('shufSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.shuf=+b.dataset.h;savePrefs();renderSetup();});
 
 function pickNote(){
-  const pool=S.set===7?NAT:[...Array(12).keys()];
-  const recent=db.answers.filter(a=>a.m===S.mode);
+  const pool=poolOf(S.set,S.mode);
+  const recent=db.answers.filter(a=>a.m===S.mode),bt=S.set==='b'?bget(S.mode).t:0;
   const w=pool.map(pc=>{
     const r=recent.filter(a=>a.pc===pc).slice(-8);
+    if(S.set==='b'&&pool.length>2&&pc===pool[pool.length-1]&&pc!==S.last&&recent.filter(a=>a.pc===pc&&a.t>=bt).length<6)return 2*pool.length;
     const acc=r.length?r.filter(a=>a.ok).length/r.length:0.5,slow=r.length?Math.min(median(r.map(a=>a.ms))/4000,1):0.5;
     return (pc===S.last?0.15:1)*(1+3*(1-acc)+slow+(r.length<4?1:0));
   });
@@ -440,15 +500,18 @@ function pickNote(){
 }
 function startRound(){
   S={mode:prefs.mode,set:prefs.set,len:prefs.len,shuf:prefs.shuf,q:0,right:0,streak:0,best:0,list:[],last:-1,t0:Date.now()};
-  $('practise').className='view on playing';
+  $('practise').className='view on playing'+(S.set==='b'?' build':'');
+  S.unlocked=[];
+  if(S.set==='b'&&bprog(S.mode).fresh&&!bget(S.mode).done)S.pending=bget(S.mode).n===2?[0,7]:[BUILD[bget(S.mode).n-1]];
   nextQ();
 }
 function nextQ(){
   if(S.len&&S.q>=S.len)return finish();
+  if(S.pending){const p=S.pending;S.pending=null;return showIntro(p);}
   S.pc=pickNote();S.last=S.pc;S.locked=false;S.oct=Math.random()<0.5?4:5;
   if(S.oct===5&&S.pc>9)S.oct=4;
   S.sp=spell(S.pc,S.oct);
-  const pool=S.set===7?[...NAT]:[...Array(12).keys()];
+  const pool=[...poolOf(S.set,S.mode)];
   if(S.shuf)for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   S.order=pool;S.q++;
   drawQ();S.shown=performance.now();
@@ -462,7 +525,9 @@ function drawQ(){
   else if(S.mode==='n2c')st.innerHTML=`<span class="ask">Which colour is this note?</span><div class="big">${S.sp.l}${S.sp.acc}</div>`;
   else if(S.mode==='s2c')st.innerHTML=`<span class="ask">Which colour is this note?</span><div class="staffbox">${staffSVG([S.sp],260)}</div>`;
   else st.innerHTML=`<span class="ask">Which colour is the note you hear?</span><button class="play" id="replay" aria-label="Play the note again"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button class="btn ghost ref" id="refC">Play C for reference</button>`;
-  const A=$('answers');A.className='answers'+(S.set===7?' n7':'');
+  const n=S.order.length,A=$('answers');A.className='answers';
+  A.style.setProperty('--cols',n<=7?n:6);A.style.setProperty('--mcols',n<=4?n:n<=6?3:4);A.style.maxWidth=n<6?n*210+'px':'';
+  $('next').textContent='Next';drawLvl();
   A.innerHTML=S.order.map((pc,i)=>S.mode==='c2n'
     ?`<button class="ans" data-pc="${pc}"><kbd>${KEYS[i]}</kbd>${SHORT[pc]}${FLAT[pc]?`<small>${FLAT[pc]}</small>`:''}</button>`
     :`<button class="ans sw" data-pc="${pc}" aria-label="${CNAME[pc]}" style="background:${col(pc)}"><kbd>${KEYS[i]}</kbd><span>${SHORT[pc]}</span></button>`).join('');
@@ -481,19 +546,28 @@ function answer(pc){
   if(!ok)A.querySelector(`[data-pc="${pc}"]`).classList.add('wrong');
   $('feedback').innerHTML=ok?`<span class="ok">Right: ${esc(NAMES[S.pc])} is ${CNAME[S.pc]}</span>`:`<span class="no">That was ${esc(NAMES[S.pc])}, ${CNAME[S.pc]}. You chose ${esc(NAMES[pc])}, ${CNAME[pc]}.</span>`;
   if(S.mode!=='h2c')tone(S.pc,S.oct,0.6);
-  if(ok)S.timer=setTimeout(nextQ,700);else $('next').hidden=false,$('next').focus();
+  if(S.set==='b'){
+    const b=bget(S.mode);
+    if(bprog(S.mode).ready&&!b.done){
+      if(b.n<12){b.n++;b.t=Date.now();db.levelups.push({t:b.t,m:S.mode,n:b.n});S.pending=[BUILD[b.n-1]];S.unlocked.push(BUILD[b.n-1]);}
+      else{b.done=true;db.levelups.push({t:Date.now(),m:S.mode,n:13});$('feedback').innerHTML+=' <span class="ok">· You have learned all twelve notes!</span>';}
+      save();
+    }
+    drawLvl();
+  }
+  if(ok)S.timer=setTimeout(advance,700);else $('next').hidden=false,$('next').focus();
   snap();
 }
 $('answers').addEventListener('click',e=>{const b=e.target.closest('.ans');if(b)answer(+b.dataset.pc);});
 $('stage').addEventListener('click',e=>{if(e.target.closest('#replay'))tone(S.pc,S.oct);if(e.target.closest('#refC'))tone(0,4);});
-$('next').addEventListener('click',()=>{clearTimeout(S.timer);nextQ();});
+$('next').addEventListener('click',advance);
 $('start').addEventListener('click',startRound);
 $('quit').addEventListener('click',()=>{clearTimeout(S&&S.timer);S.list.length?finish():(S=null,showSetup());});
 document.addEventListener('keydown',e=>{
   if(!S||!$('practise').classList.contains('playing')||e.metaKey||e.ctrlKey||e.altKey)return;
   const i=KEYS.indexOf(e.key);
-  if(i>=0&&i<S.order.length&&!S.locked){e.preventDefault();answer(S.order[i]);}
-  else if((e.key==='Enter'||e.key===' ')&&S.locked&&document.activeElement.id!=='next'){e.preventDefault();clearTimeout(S.timer);nextQ();}
+  if(i>=0&&!S.intro&&i<S.order.length&&!S.locked){e.preventDefault();answer(S.order[i]);}
+  else if((e.key==='Enter'||e.key===' ')&&S.locked&&document.activeElement.id!=='next'){e.preventDefault();advance();}
 });
 function finish(){
   clearTimeout(S.timer);
@@ -509,6 +583,8 @@ function finish(){
     <div class="fig"><b>${secs(med)}</b><span>median answer time</span></div>
     <div class="fig"><b>${S.best}</b><span>best streak</span></div>
   </div>
+  ${S.unlocked&&S.unlocked.length?`<h2 style="font-size:20px;margin-bottom:10px">New notes unlocked</h2><div class="miss" style="margin-bottom:22px">${S.unlocked.map(pc=>`<span class="chip"><i style="background:${col(pc)}"></i>${esc(NAMES[pc])} · ${CNAME[pc]}</span>`).join('')}</div>`:''}
+  ${S.set==='b'?`<p class="muted" style="margin:0 0 22px">Build up: ${bget(S.mode).n} of 12 notes ${dotsHTML(bget(S.mode).n)}</p>`:''}
   <h2 style="font-size:20px;margin-bottom:10px">${Object.keys(miss).length?'Notes to work on':'No mistakes this round'}</h2>
   <div class="miss">${Object.entries(miss).sort((a,b)=>b[1]-a[1]).map(([pc,c])=>`<span class="chip"><i style="background:${col(+pc)}"></i>${esc(NAMES[pc])} · ${CNAME[pc]} · missed ${c}×</span>`).join('')}</div>
   <div class="acts" style="margin-top:24px"><button class="btn" id="again">Play again</button><button class="btn ghost" id="toStats">See statistics</button><button class="btn ghost" id="toSetup">Change settings</button></div>`;
@@ -618,8 +694,8 @@ function renderStats(){
   const top=Object.entries(cf).sort((a,b)=>b[1]-a[1]).slice(0,6);
   $('sConf').innerHTML=top.length?top.map(([k,c])=>{const[a,pc]=k.split('>').map(Number);return`<div><i style="background:${col(a)}"></i><b>${SHORT[a]}</b> <span class="muted">${CNAME[a]}</span> <span class="muted">for</span> <i style="background:${col(pc)}"></i><b>${SHORT[pc]}</b> <span class="muted">${CNAME[pc]}</span> <span class="muted">· ${c}×</span></div>`;}).join(''):'<div class="empty">No mistakes in this period.</div>';
   // modes table
-  const rows=MODES.map(m=>{const l=all.filter(a=>a.m===m.id&&a.t>=start);return`<tr><td>${esc(m.name)}</td><td>${l.length}</td><td>${l.length?pct(l.filter(a=>a.ok).length,l.length)+'%':'–'}</td><td>${l.length?secs(median(l.map(a=>a.ms))):'–'}</td></tr>`;});
-  $('sModes').innerHTML=`<thead><tr><th>Mode</th><th>Answers</th><th>Accuracy</th><th>Median time</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+  const rows=MODES.map(m=>{const l=all.filter(a=>a.m===m.id&&a.t>=start);const b=sample?{n:[5,3,2,2][MODES.indexOf(m)],t:1}:db.build[m.id];return`<tr><td>${esc(m.name)}</td><td>${l.length}</td><td>${l.length?pct(l.filter(a=>a.ok).length,l.length)+'%':'–'}</td><td>${l.length?secs(median(l.map(a=>a.ms))):'–'}</td><td>${b&&b.t?(b.done?'All 12 ✓':b.n+' / 12'):'–'}</td></tr>`;});
+  $('sModes').innerHTML=`<thead><tr><th>Mode</th><th>Answers</th><th>Accuracy</th><th>Median time</th><th>Build up</th></tr></thead><tbody>${rows.join('')}</tbody>`;
   // sessions
   const ss=(sample?[]:db.sessions).filter(s=>(prefs.smode==='all'||s.m===prefs.smode)).slice(-8).reverse();
   $('sSess').innerHTML=ss.length?`<thead><tr><th>When</th><th>Mode</th><th>Score</th><th>Time</th></tr></thead><tbody>${ss.map(s=>`<tr><td>${new Date(s.t).toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${new Date(s.t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</td><td>${esc((MODES.find(m=>m.id===s.m)||{}).name||s.m)}</td><td>${s.r}/${s.n} · ${pct(s.r,s.n)}%</td><td>${secs(s.ms)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="muted">Your finished rounds will be listed here.</td></tr></tbody>';
@@ -656,11 +732,13 @@ $('copyData').addEventListener('click',async()=>{const t=JSON.stringify(db);$('d
 $('loadData').addEventListener('click',()=>{try{const d=JSON.parse($('dataBox').value);if(!Array.isArray(d.answers))throw 0;
   const ok=d.answers.filter(a=>a&&typeof a.t==='number'&&a.pc>=0&&a.pc<12&&a.a>=0&&a.a<12&&typeof a.ms==='number').map(a=>({t:a.t,m:String(a.m),pc:a.pc|0,a:a.a|0,ok:!!a.ok,ms:a.ms|0}));
   const seen=new Set(db.answers.map(a=>a.t+'-'+a.pc));ok.forEach(a=>{if(!seen.has(a.t+'-'+a.pc))db.answers.push(a);});db.answers.sort((x,y)=>x.t-y.t);
-  (Array.isArray(d.sessions)?d.sessions:[]).forEach(s=>{if(s&&typeof s.t==='number'&&!db.sessions.some(x=>x.t===s.t))db.sessions.push({t:s.t,m:String(s.m),set:s.set|0,n:s.n|0,r:s.r|0,ms:s.ms|0,best:s.best|0});});
+  (Array.isArray(d.sessions)?d.sessions:[]).forEach(s=>{if(s&&typeof s.t==='number'&&!db.sessions.some(x=>x.t===s.t))db.sessions.push({t:s.t,m:String(s.m),set:s.set==='b'?'b':s.set|0,n:s.n|0,r:s.r|0,ms:s.ms|0,best:s.best|0});});
+  if(d.build&&typeof d.build==='object')MODES.forEach(({id})=>{const o=d.build[id];if(o&&o.n>=2&&o.n<=12&&(!db.build[id]||o.n>db.build[id].n))db.build[id]={n:o.n|0,t:+o.t||0,done:!!o.done};});
+  (Array.isArray(d.levelups)?d.levelups:[]).forEach(u=>{if(u&&typeof u.t==='number'&&!db.levelups.some(x=>x.t===u.t))db.levelups.push({t:u.t,m:String(u.m),n:u.n|0});});
   db.sessions.sort((x,y)=>x.t-y.t);save();$('dataMsg').textContent=`Loaded. ${db.answers.length} answers in total.`;renderAll();}catch(e){$('dataMsg').textContent='That text is not progress copied from this trainer.';}});
 let armed=false;
 $('resetData').addEventListener('click',()=>{if(!armed){armed=true;$('resetData').textContent='Tap again to delete everything';setTimeout(()=>{armed=false;$('resetData').textContent='Delete all progress';},4000);return;}
-  db={answers:[],sessions:[]};save();armed=false;$('resetData').textContent='Delete all progress';$('dataMsg').textContent='All progress deleted.';renderAll();});
+  db={answers:[],sessions:[],build:{},levelups:[]};save();armed=false;$('resetData').textContent='Delete all progress';$('dataMsg').textContent='All progress deleted.';renderAll();});
 
 /* ---------- routing ---------- */
 let cur='practise';
@@ -671,7 +749,7 @@ function route(){
   if(cur==='stats')renderStats();if(cur==='learn')renderLearn();if(cur==='practise'&&!S&&!$('practise').classList.contains('done'))renderSetup();
 }
 function renderAll(){
-  if(S)drawQ(),S.locked&&($('answers').classList.add('reveal'));
+  if(S&&!S.intro)drawQ(),S.locked&&($('answers').classList.add('reveal'));else if(S)drawLvl();
   renderSetup();if(cur==='learn')renderLearn();if(cur==='stats')renderStats();
 }
 addEventListener('hashchange',route);
@@ -680,7 +758,7 @@ addEventListener('hashchange',route);
 function snap(){window.claude?.hot?.snapshot?.(()=>({S:S&&{...S,timer:0,locked:false,q:S.q-1}}));}
 function boot(d){
   route();applyTheme();
-  if(d&&d.S&&d.S.mode&&cur==='practise'){S=d.S;$('practise').className='view on playing';nextQ();}
+  if(d&&d.S&&d.S.mode&&cur==='practise'){S=d.S;S.intro=false;$('practise').className='view on playing'+(S.set==='b'?' build':'');nextQ();}
   snap();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

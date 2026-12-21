@@ -2,7 +2,7 @@
 
 <img src="icons/icon.svg" width="96" alt="Musical Learner icon: the twelve Neuro-Chroma colours around a note">
 
-**Version 1.0.0**
+**Version 1.1.0**
 
 Learn the **Neuro-Chroma** colour of every note — the pitch-class colours used by the Neuro-Chroma Light and Dark themes in [codeABC](https://github.com/cemaccarthy/codeABC) — and watch your progress grow.
 
@@ -29,7 +29,8 @@ Light uses the slightly deeper colours, Dark the slightly brighter ones, exactly
 
 ## What's in it
 
-- **Practise** — four kinds of round: *Colour → note*, *Note → colour*, *Staff → colour* (read a note on a treble staff) and *Sound → colour* (with a reference C). All 12 notes or naturals only; 10, 20, 40 or endless questions; answers shuffled or in pitch order. Notes you miss or answer slowly come up more often. Keys `1`–`9`, `0`, `-`, `=` pick an answer; `Enter` moves on.
+- **Build up** (the default) — start with just two notes, C (red) and G (cyan-blue). Each time you get 9 of your last 10 right (and have answered every note twice), a new note is introduced with its own card, in this order: C, G, E, A, D, F, B, F♯, A♯, C♯, G♯, D♯. Works with every kind of round, and each kind keeps its own level.
+- **Practise** — four kinds of round: *Colour → note*, *Note → colour*, *Staff → colour* (read a note on a treble staff) and *Sound → colour* (with a reference C). Build up, all 12 notes or naturals only; 10, 20, 40 or endless questions; answers shuffled or in pitch order. Notes you miss or answer slowly come up more often. Keys `1`–`9`, `0`, `-`, `=` pick an answer; `Enter` moves on.
 - **Learn** — a colour wheel, keyboard and staff with every note coloured; tap one to hear it.
 - **Statistics** — accuracy, answer count, median speed, notes mastered and day streak, each compared with the period before; accuracy and speed by day; every note's first-20 vs last-20 accuracy; a practice calendar; the colours you mix up most; results by mode and recent rounds. Filter by 7 / 30 / 90 days or all time, and by mode.
 - **Neuro-Chroma Light and Dark themes**, following your device until you choose one.
@@ -37,6 +38,10 @@ Light uses the slightly deeper colours, Dark the slightly brighter ones, exactly
 Progress is stored in your browser. *Statistics → Move or reset your progress* copies it to another device or deletes it.
 
 ## Changelog
+
+### 1.1.0
+- **Build up**: learn two notes at a time and add one more each time you know them, with an introduction card for every new note, a level bar during rounds, unlocked notes in the round summary, and each mode's level on the Statistics page. It is now the default note setting.
+- Answer buttons resize to the number of notes in play.
 
 ### 1.0.0
 - First release: Practise (four modes), Learn and Statistics pages; Neuro-Chroma Light and Dark themes; Neuro-Chroma colour-wheel app icon and web app manifest.
