@@ -2,7 +2,7 @@
   "name": "Musical Learner",
   "short_name": "Musical Learner",
   "description": "Learn the Neuro-Chroma colour of every note, and watch your progress grow.",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "start_url": "./#practise",
   "scope": "./",
   "display": "standalone",

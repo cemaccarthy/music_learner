@@ -2,7 +2,7 @@
 
 <img src="icons/icon.svg" width="96" alt="Musical Learner icon: the twelve Neuro-Chroma colours around a note">
 
-**Version 1.4.0**
+**Version 2.0.0**
 
 Learn the **Neuro-Chroma** colour of every note — the pitch-class colours used by the Neuro-Chroma Light and Dark themes in [codeABC](https://github.com/cemaccarthy/codeABC) — and watch your progress grow.
 
@@ -40,9 +40,26 @@ Light uses the slightly deeper colours, Dark the slightly brighter ones, exactly
 - **Statistics** — accuracy, answer count, median speed, notes mastered and day streak, each compared with the period before; accuracy and speed by day; every note's first-20 vs last-20 accuracy; a practice calendar; the colours you mix up most; results by mode and recent rounds. Filter by 7 / 30 / 90 days or all time, and by mode.
 - **Neuro-Chroma Light and Dark themes**, following your device until you choose one.
 
-Progress is stored in your browser. *Statistics → Move or reset your progress* copies it to another device or deletes it.
+## Your data lives in a GitHub repository
+
+Musical Learner keeps your answers, rounds, Build up levels and settings in a GitHub repository of yours, so every device you link shows the same progress. The first screen asks you to link one:
+
+1. **Make a private repository** for the data, for example `musical-learner-data`. It can be empty.
+2. **Make a fine-grained personal access token** at *GitHub → Settings → Developer settings → Fine-grained tokens*. Give it access to **only that repository**, with the repository permission **Contents: Read and write**.
+3. **Enter the repository** (`owner/name` or its URL) **and the token** in the app. On each other device, enter the same repository and a token for it.
+
+The data is one JSON file, `musical-learner/progress.json` by default (you can change the path when linking). Each device pulls it when the app opens, when you come back to it and every minute, and pushes a few seconds after you answer, at the end of each round and when you leave. A sync reads the file, merges in everything this device has, and saves it with the file's version, so two devices practising at once never overwrite each other: if GitHub refuses a save because the other device saved first, the app reads again, merges and retries. Each save is a commit in your repository.
+
+- **Statistics → Your data and GitHub sync** shows the linked repository and the last sync, with **Sync now** and **Unlink this device** (removes the token and the local copy from this browser; the data stays in the repository). The dot in the header shows the sync state; tap it to open this panel.
+- **Delete all progress** deletes it on every linked device, not only this one.
+- The token is kept only in this browser and sent only to `api.github.com`. Use a token that can reach this one repository and nothing else. If the repository is public, the app warns you before linking, because anyone could read the file.
+- The app needs to reach `api.github.com`. Open it from its own address (for example GitHub Pages) or as a local file. If GitHub can't be reached (offline, or a page that blocks other sites, such as the Claude artifact preview), the link screen offers **Use on this device for now**, which keeps progress in the browser until you link.
 
 ## Changelog
+
+### 2.0.0
+- **Progress is stored in a GitHub repository**, linked with a fine-grained token, so all your devices share the same answers, levels and settings. Linking is the first step; syncing merges changes from several devices safely, and deleting progress deletes it everywhere.
+- Header sync indicator, and *Sync now* and *Unlink this device* on the Statistics page.
 
 ### 1.4.0
 - `Tab` + note letter types a flat (`Tab`+`E` is E♭), to match `Shift` + letter for a sharp. Tab can be held or tapped just before the letter.

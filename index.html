@@ -131,6 +131,25 @@ main.wrap{padding-top:26px;padding-bottom:60px}
 .khint{text-align:center;font-size:13px;color:var(--muted);margin:12px 0 0}
 .khint kbd,.feedback kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--raised);color:var(--ink)}
 @media(hover:none){.khint{display:none}}
+.sync{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 12px;min-height:38px;font-size:13px;color:var(--muted)}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.sync.ok i{background:var(--good)}.sync.busy i{background:var(--yellow)}.sync.err i{background:var(--bad)}.sync.off i{background:none;border:2px solid var(--muted)}
+body.gated main,body.gated footer,body.gated nav,body.gated #syncBtn{display:none}
+.gate{padding:34px 0 60px}
+.gwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:30px;align-items:start}
+.gate h1{font-size:clamp(32px,5vw,50px);margin-bottom:12px}
+.steps{padding-left:22px;margin:0;display:grid;gap:12px;font-size:16px}
+.steps a{color:var(--blue);font-weight:600}
+.gate form{display:grid;gap:14px}
+.gate label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.gate input{font:16px Inter,sans-serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--ink);min-height:46px;width:100%}
+.gate input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.gate details summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:32px}
+.lmsg{margin:0;font-size:14px;min-height:20px}.lmsg.err{color:var(--bad)}.lmsg.warn{color:var(--ink);background:var(--yellow);color:#111;border-radius:10px;padding:10px 12px}
+.ghinfo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;margin:8px 0 4px}
+.ghinfo code{font-size:13px}
+@media(max-width:820px){.gwrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sync span{display:none}}
 .linkbtn{background:none;border:0;padding:8px 0;color:var(--blue);font-weight:600;font-size:14px;min-height:44px}
 .sumhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:22px}
 .sumhead h1{font-size:clamp(32px,5vw,48px)}
@@ -227,11 +246,35 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;background:
       <a href="#learn" data-v="learn">Learn</a>
       <a href="#stats" data-v="stats">Statistics</a>
     </nav>
+    <button class="sync off" id="syncBtn" title="GitHub sync"><i></i><span>Not linked</span></button>
     <div class="seg" id="themeSeg" role="group" aria-label="Theme">
       <button data-t="light">Light</button><button data-t="dark">Dark</button>
     </div>
   </div>
 </header>
+
+<section class="gate" id="gate" hidden>
+  <div class="wrap gwrap">
+    <div>
+      <h1>Link your progress to GitHub</h1>
+      <p class="lede">Musical Learner keeps your answers, levels and settings in a GitHub repository of yours. Link each device you use to the same repository and they all show the same progress.</p>
+      <ol class="steps">
+        <li><b>Make a private repository</b> for your data, for example <code>musical-learner-data</code>. An empty one is fine. <a href="https://github.com/new" target="_blank" rel="noopener">Create a repository</a></li>
+        <li><b>Make a fine-grained token</b> that can reach only that repository, with the permission <i>Contents: Read and write</i>. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token</a></li>
+        <li><b>Enter both here.</b> On another device, enter the same repository and a token for it.</li>
+      </ol>
+    </div>
+    <form class="card" id="linkForm" novalidate>
+      <label>Repository<input id="ghRepo" placeholder="your-name/musical-learner-data" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>Token<input id="ghToken" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <details><summary>File in the repository</summary><input id="ghPath" value="musical-learner/progress.json" aria-label="File path in the repository" autocomplete="off" autocapitalize="off" spellcheck="false"></details>
+      <button class="btn" id="linkBtn" type="submit">Link and sync</button>
+      <p class="lmsg" id="linkMsg" aria-live="polite"></p>
+      <div id="linkAlt"></div>
+      <p class="muted" style="font-size:13px;margin:0">The token is kept only in this browser and is sent only to api.github.com. Anyone using this browser profile could read it, so give it access to this one repository and nothing else.</p>
+    </form>
+  </div>
+</section>
 
 <main class="wrap">
   <!-- PRACTISE -->
@@ -342,9 +385,11 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;background:
       <div class="card"><h2>By mode</h2><div class="scroll"><table id="sModes"></table></div></div>
       <div class="card"><h2>Recent rounds</h2><div class="scroll"><table id="sSess"></table></div></div>
     </div>
-    <details class="data">
-      <summary>Move or reset your progress</summary>
-      <p class="muted" style="font-size:14px;margin:0">Progress is saved in this browser only. Copy it here and paste it into the trainer on another device.</p>
+    <details class="data" id="dataPanel">
+      <summary>Your data and GitHub sync</summary>
+      <div class="ghinfo" id="ghInfo"></div>
+      <div class="acts" style="margin-bottom:16px"><button class="btn ghost" id="syncNowBtn">Sync now</button><button class="btn ghost" id="unlinkBtn">Unlink this device</button></div>
+      <p class="muted" style="font-size:14px;margin:0">You can also copy your progress as text, or paste in progress copied earlier to add it to what's here.</p>
       <textarea id="dataBox" aria-label="Progress data" placeholder="Paste progress here"></textarea>
       <div class="acts">
         <button class="btn ghost" id="copyData">Copy my progress</button>
@@ -380,18 +425,154 @@ const MODES=[
 ];
 const KEYS=['1','2','3','4','5','6','7','8','9','0','-','='];
 const $=id=>document.getElementById(id);
-const VERSION='1.4.0';
+const VERSION='2.0.0';
 $('ver').textContent='v'+VERSION;$('ver2').textContent='v'+VERSION;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const KEY='nc-trainer-v1';
-let db={answers:[],sessions:[],build:{},levelups:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.answers))db={answers:s.answers,sessions:s.sessions||[],build:s.build&&typeof s.build==='object'?s.build:{},levelups:Array.isArray(s.levelups)?s.levelups:[]};}catch(e){}
+let db={answers:[],sessions:[],build:{},levelups:[],resetAt:0};
+// tidy data from storage, GitHub or a paste into the shape the app uses
+function clean(d){
+  const num=x=>typeof x==='number'&&isFinite(x);
+  const o={resetAt:num(d.resetAt)?d.resetAt:0,prefsAt:num(d.prefsAt)?d.prefsAt:0,prefs:d.prefs&&typeof d.prefs==='object'?d.prefs:null};
+  o.answers=(Array.isArray(d.answers)?d.answers:[]).filter(a=>a&&num(a.t)&&a.pc>=0&&a.pc<12&&a.a>=0&&a.a<12&&num(a.ms)).map(a=>({t:a.t,m:String(a.m),pc:a.pc|0,a:a.a|0,ok:!!a.ok,ms:a.ms|0}));
+  o.sessions=(Array.isArray(d.sessions)?d.sessions:[]).filter(x=>x&&num(x.t)).map(x=>({t:x.t,m:String(x.m),set:x.set==='b'||x.set==='c'?x.set:x.set|0,n:x.n|0,r:x.r|0,ms:x.ms|0,best:x.best|0}));
+  o.levelups=(Array.isArray(d.levelups)?d.levelups:[]).filter(u=>u&&num(u.t)).map(u=>({t:u.t,m:String(u.m),n:u.n|0}));
+  o.build={};if(d.build&&typeof d.build==='object')Object.keys(d.build).forEach(k=>{const b=d.build[k];if(b&&b.n>=2&&b.n<=12)o.build[String(k)]={n:b.n|0,t:num(b.t)?b.t:0,done:!!b.done};});
+  return o;
+}
+// combine two copies of the data: every answer, round and level-up from both; the newer build-up level for each mode
+function mergeData(a,b){
+  const resetAt=Math.max(a.resetAt||0,b.resetAt||0),keep=x=>x.t>=resetAt;
+  const uni=(x,y,k)=>{const m=new Map();[...x,...y].forEach(v=>{if(keep(v))m.set(k(v),v);});return[...m.values()].sort((p,q)=>p.t-q.t);};
+  const o={resetAt,answers:uni(a.answers,b.answers,v=>v.t+'|'+v.m+'|'+v.pc).slice(-30000),sessions:uni(a.sessions,b.sessions,v=>v.t+'|'+v.m).slice(-2000),levelups:uni(a.levelups,b.levelups,v=>v.t+'|'+v.m),build:{}};
+  new Set([...Object.keys(a.build),...Object.keys(b.build)]).forEach(k=>{
+    const x=a.build[k],y=b.build[k],c=!x?y:!y?x:(y.t>x.t||(y.t===x.t&&(y.done&&!x.done||y.n>x.n)))?y:x;
+    if(c&&(c.t>=resetAt||!resetAt))o.build[k]={...c};
+  });
+  return o;
+}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.answers))db=clean(s);}catch(e){}
 let prefs={theme:'auto',mode:'c2n',set:'b',len:20,shuf:1,range:30,smode:'all'};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}'));}catch(e){}
 prefs.ap=Object.assign({way:'b',notes:12,custom:[0,4,7],range:'mid',sound:'piano',clear:1,show:'both',ref:0,len:20},prefs.ap&&typeof prefs.ap==='object'?prefs.ap:{});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}};
-const savePrefs=()=>{try{localStorage.setItem(KEY+'-prefs',JSON.stringify(prefs));}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}};
+const save=()=>{saveLocal();sync.ver++;scheduleSync(5000);};
+const savePrefs=(quiet)=>{if(!quiet)prefs._at=Date.now();try{localStorage.setItem(KEY+'-prefs',JSON.stringify(prefs));}catch(e){}if(!quiet){sync.ver++;scheduleSync(5000);}};
+
+/* ---------- GitHub sync: the repository holds the data; this browser keeps a working copy ---------- */
+const GHK=KEY+'-github';
+let gh=null;try{const g=JSON.parse(localStorage.getItem(GHK)||'null');if(g&&g.token&&g.owner&&g.repo)gh=g;}catch(e){}
+let localOnly=false;
+const sync={state:'off',at:0,busy:false,again:false,timer:0,ver:0,msg:''};
+const b64e=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+const b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const encP=x=>x.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+class GHError extends Error{constructor(m,st){super(m);this.status=st;}}
+async function ghf(cfg,path,opt={},raw){
+  let r;
+  try{r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',Authorization:'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});}
+  catch(e){throw new GHError("Can't reach GitHub. You may be offline, or this copy of the app isn't allowed to connect to other sites.",0);}
+  return r;
+}
+function ghFail(st){return new GHError(st===401?"GitHub didn't accept the token. It may be mistyped or expired.":st===403?"The token isn't allowed to do this. It needs Contents: Read and write on this repository.":st===404?"Repository not found, or the token can't see it.":`GitHub answered with an error (${st}).`,st);}
+const cpath=cfg=>`/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encP(cfg.path)}`;
+async function ghGet(cfg){
+  const r=await ghf(cfg,cpath(cfg));
+  if(r.status===404){const rr=await ghf(cfg,`/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`);if(!rr.ok)throw ghFail(rr.status);return{data:null,sha:null};}
+  if(!r.ok)throw ghFail(r.status);
+  const j=await r.json();let text;
+  if(j.encoding==='base64'&&j.content)text=b64d(j.content);
+  else{const r2=await ghf(cfg,cpath(cfg),{},true);if(!r2.ok)throw ghFail(r2.status);text=await r2.text();}
+  try{return{data:JSON.parse(text),sha:j.sha};}catch(e){throw new GHError(`The file ${cfg.path} in your repository isn't progress saved by this app.`,0);}
+}
+async function ghPut(cfg,data,sha){
+  const r=await ghf(cfg,cpath(cfg),{method:'PUT',body:JSON.stringify({message:`Musical Learner progress: ${data.answers.length} answers`,content:b64e(JSON.stringify(data)),...(sha?{sha}:{})})});
+  if(r.status===409||r.status===422)return null;// another device saved first
+  if(!r.ok)throw ghFail(r.status);
+  return(await r.json()).content.sha;
+}
+function payload(){return{app:'Musical Learner',version:VERSION,updated:new Date().toISOString(),resetAt:db.resetAt||0,prefsAt:prefs._at||0,prefs,answers:db.answers,sessions:db.sessions,build:db.build,levelups:db.levelups};}
+const fp=x=>[x.answers.length,x.answers.length?x.answers[x.answers.length-1].t:0,x.sessions.length,x.levelups.length,JSON.stringify(Object.keys(x.build).sort().map(k=>[k,x.build[k].n,x.build[k].t,!!x.build[k].done])),x.resetAt||0,x.prefsAt||0].join('/');
+function scheduleSync(ms){if(!gh)return;clearTimeout(sync.timer);sync.timer=setTimeout(syncNow,ms);if(!sync.busy)setSync('busy','Waiting to save');}
+async function syncNow(cfg=gh){
+  if(!cfg)return false;
+  if(sync.busy){sync.again=true;return false;}
+  clearTimeout(sync.timer);sync.busy=true;setSync('busy','Syncing');
+  let ok=false,changed=false;
+  try{
+    for(let i=0;;i++){
+      const {data,sha}=await ghGet(cfg);
+      const remote=data?clean(data):null,v=sync.ver;
+      if(remote){
+        const before=fp({...db,prefsAt:prefs._at||0});
+        Object.assign(db,mergeData(db,remote));
+        if((remote.prefsAt||0)>(prefs._at||0)&&remote.prefs){const th=prefs.theme;Object.assign(prefs,remote.prefs);prefs._at=remote.prefsAt;prefs.ap=Object.assign({way:'b',notes:12,custom:[0,4,7],range:'mid',sound:'piano',clear:1,show:'both',ref:0,len:20},prefs.ap||{});savePrefs(true);if(prefs.theme!==th)applyTheme();}
+        changed=before!==fp({...db,prefsAt:prefs._at||0});saveLocal();
+      }
+      const out=payload();
+      if(remote&&fp(out)===fp(remote)){ok=true;break;}// GitHub already has everything
+      const ns=await ghPut(cfg,out,sha);
+      if(ns){ok=true;if(sync.ver!==v)sync.again=true;break;}
+      if(i>=3)throw new GHError('Another device kept saving at the same moment. Try Sync now.',0);
+    }
+    sync.at=Date.now();setSync('ok');
+  }catch(e){
+    setSync('err',e.message||'Sync failed.');sync.last=e;
+    if(cfg===gh&&e.status===0)sync.timer=setTimeout(syncNow,30000);// offline: try again later
+  }
+  sync.busy=false;
+  if(changed)refreshViews();
+  if(sync.again&&gh){sync.again=false;scheduleSync(1500);}
+  return ok;
+}
+const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<45?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString();};
+function setSync(state,msg=''){
+  sync.state=state;sync.msg=msg;
+  const b=$('syncBtn');if(!b)return;
+  if(localOnly&&!gh){state='off';}
+  b.className='sync '+state;
+  b.querySelector('span').textContent={ok:'Synced',busy:msg==='Waiting to save'?'Saving soon':'Syncing…',err:'Not synced',off:'This device only'}[state];
+  b.title=state==='ok'?(gh?`Synced with ${gh.owner}/${gh.repo} ${ago(sync.at)}`:'Synced'):state==='err'?msg:state==='off'?'Not linked to GitHub':msg;
+  renderGhInfo();
+}
+function renderGhInfo(){
+  const el=$('ghInfo');if(!el)return;
+  if(!gh){el.innerHTML=`Not linked: progress is only on this device for now. <button class="linkbtn" id="relink">Link to GitHub</button>`;$('unlinkBtn').hidden=true;$('syncNowBtn').hidden=true;return;}
+  $('unlinkBtn').hidden=false;$('syncNowBtn').hidden=false;
+  el.innerHTML=`Linked to <b>${esc(gh.owner)}/${esc(gh.repo)}</b>, file <code>${esc(gh.path)}</code>.<br>${sync.state==='err'?`<span style="color:var(--bad)">${esc(sync.msg)}</span>${sync.at?` Last synced ${ago(sync.at)}.`:''}`:sync.state==='ok'?`Last synced ${ago(sync.at)}.`:'Syncing…'}`;
+}
+function refreshViews(){if(!S)renderAll();else{renderSetup();renderPitch();if(cur==='stats')renderStats();}}
+function parseRepo(v){v=v.trim().replace(/\.git$/,'').replace(/\/+$/,'');const m=v.match(/github\.com[/:]([^/\s]+)\/([^/\s#?]+)/)||v.match(/^([\w.-]+)\/([\w.-]+)$/);return m?{owner:m[1],repo:m[2]}:null;}
+function gate(on){document.body.classList.toggle('gated',on);$('gate').hidden=!on;if(on){const g=gh||{};$('ghRepo').value=g.owner?g.owner+'/'+g.repo:$('ghRepo').value;}}
+let publicOK='';
+$('linkForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const r=parseRepo($('ghRepo').value),token=$('ghToken').value.trim(),path=($('ghPath').value.trim()||'musical-learner/progress.json').replace(/^\/+/,'');
+  const msg=(t,c='')=>{$('linkMsg').className='lmsg '+c;$('linkMsg').textContent=t;};
+  $('linkAlt').innerHTML='';
+  if(!r)return msg('Enter the repository as owner/name, for example your-name/musical-learner-data.','err');
+  if(!token)return msg('Enter your GitHub token.','err');
+  const cfg={owner:r.owner,repo:r.repo,token,path};
+  $('linkBtn').disabled=true;msg('Checking the repository…');
+  try{
+    const rr=await ghf(cfg,`/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`);
+    if(!rr.ok)throw ghFail(rr.status);
+    const j=await rr.json();
+    if(j.private===false&&publicOK!==cfg.owner+'/'+cfg.repo){publicOK=cfg.owner+'/'+cfg.repo;msg('This repository is public, so anyone can see your progress in it. Use a private one, or press Link and sync again to use it anyway.','warn');return;}
+    msg('Syncing your progress…');
+    if(!(await syncNow(cfg)))throw sync.last||new GHError('Sync failed.',0);
+    gh=cfg;localOnly=false;try{localStorage.setItem(GHK,JSON.stringify(gh));}catch(e){}
+    $('ghToken').value='';publicOK='';msg('');gate(false);setSync('ok');renderAll();route();
+  }catch(err){
+    msg(err.message||'Linking failed.','err');
+    if(err.status===0&&/reach GitHub/.test(err.message||''))$('linkAlt').innerHTML='<button class="btn ghost" type="button" id="useLocal">Use on this device for now</button>';
+  }finally{$('linkBtn').disabled=false;}
+});
+document.addEventListener('click',e=>{
+  if(e.target.id==='useLocal'){localOnly=true;gate(false);setSync('off');route();}
+  if(e.target.id==='relink'){gate(true);}
+});
 
 /* ---------- theme ---------- */
 let theme='light';
@@ -719,7 +900,7 @@ function finish(){
   <h2 style="font-size:20px;margin-bottom:10px">${Object.keys(miss).length?'Notes to work on':'No mistakes this round'}</h2>
   <div class="miss">${Object.entries(miss).sort((a,b)=>b[1]-a[1]).map(([pc,c])=>`<span class="chip"><i style="background:${col(+pc)}"></i>${esc(NAMES[pc])} · ${CNAME[pc]} · missed ${c}×</span>`).join('')}</div>
   <div class="acts" style="margin-top:24px"><button class="btn" id="again">Play again</button><button class="btn ghost" id="toStats">See statistics</button><button class="btn ghost" id="toSetup">Change settings</button></div>`;
-  S=null;H().className='view on done';snap();
+  S=null;H().className='view on done';snap();if(gh)syncNow();
 }
 $('summary').addEventListener('click',e=>{
   if(e.target.id==='again')startRound();
@@ -859,17 +1040,21 @@ const chartRO=new ResizeObserver(()=>{if(cur==='stats'){charts.acc&&drawChart('c
 chartRO.observe($('cAcc'));
 $('rangeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.range=+b.dataset.r;savePrefs();renderStats();});
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.smode=b.dataset.sm;savePrefs();renderStats();});
-$('copyData').addEventListener('click',async()=>{const t=JSON.stringify(db);$('dataBox').value=t;try{await navigator.clipboard.writeText(t);$('dataMsg').textContent='Copied.';}catch(e){$('dataBox').select();$('dataMsg').textContent='Select the text above and copy it.';}});
-$('loadData').addEventListener('click',()=>{try{const d=JSON.parse($('dataBox').value);if(!Array.isArray(d.answers))throw 0;
-  const ok=d.answers.filter(a=>a&&typeof a.t==='number'&&a.pc>=0&&a.pc<12&&a.a>=0&&a.a<12&&typeof a.ms==='number').map(a=>({t:a.t,m:String(a.m),pc:a.pc|0,a:a.a|0,ok:!!a.ok,ms:a.ms|0}));
-  const seen=new Set(db.answers.map(a=>a.t+'-'+a.pc));ok.forEach(a=>{if(!seen.has(a.t+'-'+a.pc))db.answers.push(a);});db.answers.sort((x,y)=>x.t-y.t);
-  (Array.isArray(d.sessions)?d.sessions:[]).forEach(s=>{if(s&&typeof s.t==='number'&&!db.sessions.some(x=>x.t===s.t))db.sessions.push({t:s.t,m:String(s.m),set:s.set==='b'||s.set==='c'?s.set:s.set|0,n:s.n|0,r:s.r|0,ms:s.ms|0,best:s.best|0});});
-  if(d.build&&typeof d.build==='object')MODES.forEach(({id})=>{const o=d.build[id];if(o&&o.n>=2&&o.n<=12&&(!db.build[id]||o.n>db.build[id].n))db.build[id]={n:o.n|0,t:+o.t||0,done:!!o.done};});
-  (Array.isArray(d.levelups)?d.levelups:[]).forEach(u=>{if(u&&typeof u.t==='number'&&!db.levelups.some(x=>x.t===u.t))db.levelups.push({t:u.t,m:String(u.m),n:u.n|0});});
-  db.sessions.sort((x,y)=>x.t-y.t);save();$('dataMsg').textContent=`Loaded. ${db.answers.length} answers in total.`;renderAll();}catch(e){$('dataMsg').textContent='That text is not progress copied from this trainer.';}});
-let armed=false;
+$('copyData').addEventListener('click',async()=>{const t=JSON.stringify(payload());$('dataBox').value=t;try{await navigator.clipboard.writeText(t);$('dataMsg').textContent='Copied.';}catch(e){$('dataBox').select();$('dataMsg').textContent='Select the text above and copy it.';}});
+$('loadData').addEventListener('click',()=>{try{const d=JSON.parse($('dataBox').value);if(!d||!Array.isArray(d.answers))throw 0;
+  Object.assign(db,mergeData(db,{...clean(d),resetAt:0}));save();$('dataMsg').textContent=`Loaded. ${db.answers.length} answers in total.`;renderAll();}catch(e){$('dataMsg').textContent='That text is not progress copied from this trainer.';}});
+let armed=false,unarmed=false;
+$('syncNowBtn').addEventListener('click',()=>syncNow());
+$('syncBtn').addEventListener('click',()=>{if(!gh){gate(true);return;}location.hash='stats';$('dataPanel').open=true;setTimeout(()=>$('dataPanel').scrollIntoView({block:'start'}),50);syncNow();});
+$('unlinkBtn').addEventListener('click',async()=>{
+  if(!unarmed){unarmed=true;$('unlinkBtn').textContent='Tap again to unlink';setTimeout(()=>{unarmed=false;$('unlinkBtn').textContent='Unlink this device';},4000);return;}
+  unarmed=false;$('unlinkBtn').textContent='Unlink this device';
+  await syncNow();// save anything not yet in the repository
+  gh=null;try{localStorage.removeItem(GHK);localStorage.removeItem(KEY);}catch(e){}
+  if(S){clearTimeout(S.timer);S=null;}H().className='view';db={answers:[],sessions:[],build:{},levelups:[],resetAt:0};renderAll();gate(true);setSync('off');
+});
 $('resetData').addEventListener('click',()=>{if(!armed){armed=true;$('resetData').textContent='Tap again to delete everything';setTimeout(()=>{armed=false;$('resetData').textContent='Delete all progress';},4000);return;}
-  db={answers:[],sessions:[],build:{},levelups:[]};save();armed=false;$('resetData').textContent='Delete all progress';$('dataMsg').textContent='All progress deleted.';renderAll();});
+  db={answers:[],sessions:[],build:{},levelups:[],resetAt:Date.now()};save();syncNow();armed=false;$('resetData').textContent='Delete all progress';$('dataMsg').textContent=gh?'All progress deleted, here and in your repository.':'All progress deleted.';renderAll();});
 
 /* ---------- absolute pitch setup ---------- */
 function renderPitch(){
@@ -910,6 +1095,9 @@ addEventListener('hashchange',route);
 function snap(){window.claude?.hot?.snapshot?.(()=>({S:S&&{...S,timer:0,locked:false,q:S.q-1}}));}
 function boot(d){
   route();applyTheme();
+  if(gh){setSync('busy','Syncing');syncNow();}else{gate(true);setSync('off');}
+  document.addEventListener('visibilitychange',()=>{if(!gh)return;if(document.visibilityState==='hidden'){if(sync.state!=='ok')syncNow();}else syncNow();});
+  setInterval(()=>{if(gh&&document.visibilityState==='visible'&&!sync.busy)syncNow();else renderGhInfo();},60000);
   if(d&&d.S&&d.S.mode){const k=d.S.mode==='ap'?'pitch':'practise';if(cur===k){S=d.S;S.intro=false;lastKind=k==='pitch'?'ap':'colour';mount(k);H().className='view on playing'+(S.set==='b'?' build':'');nextQ();}}
   snap();
 }
